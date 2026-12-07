@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>Dimensions Inside Dimensions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a playful science toy
+   IDEA nested shells: each new dimension wraps around everything before it, like Russian dolls of reality
+   PICTURE the full-screen 3D scene; step from 1 to 12 and the camera pulls back as each shell closes around the last
+   COLOUR deep space ground, one colour per dimension
+   TYPE Space Grotesk for everything
+   LAYOUT scene fills the screen; panel bottom-left on laptop, bottom sheet on phone */
+:root{color-scheme:dark;--bg:#070a16;--ink:#eef1ff;--dim:#9aa3c7;--panel:rgba(12,16,34,.86)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Space Grotesk",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{position:fixed;left:max(20px,env(safe-area-inset-left,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));width:360px;max-height:calc(100% - 40px);overflow-y:auto;background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+h1{font-size:26px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.by{margin:4px 0 10px;color:var(--dim);font-size:14px}
+.lvl{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.lvl button{flex:none;width:44px;font-size:22px;padding:0}
+.lv{flex:1;text-align:center;font-size:15px;color:var(--dim)}
+.lv b{font-size:30px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+.list{margin:10px 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:26px 1fr;gap:0 8px;padding:6px 6px;border-radius:8px;cursor:pointer;transition:opacity .3s}
+.list li:hover{background:rgba(255,255,255,.05)}
+.list li.off{opacity:.35}
+.list .n{font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+.list .t{font-weight:500;color:var(--c)}
+.list .d{grid-column:2;color:var(--dim);font-size:13.5px;display:none}
+.list li.cur{background:rgba(255,255,255,.07)}
+.list li.cur .d{display:block}
+.note{color:var(--dim);font-size:13px;margin:10px 0 0}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:500;padding:9px 12px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;flex:1 1 120px}
+button:hover{background:rgba(255,255,255,.12)}
+button.on{background:#eef1ff;color:#070a16}
+#build{width:100%}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#hide{flex:none;min-height:38px;padding:6px 12px}
+.mini{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:max(16px,env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mini button{flex:none;min-width:44px;padding:0 12px;font-size:20px}
+.mini #show{font-size:14px;background:#eef1ff;color:#070a16;border-color:#eef1ff}
+.mini .lv{flex:none;padding:0 6px;font-size:14px}
+.mini .lv b{font-size:22px}
+body:not(.collapsed) .mini{display:none}
+.mmass{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(max(16px,env(safe-area-inset-top,0px)) + 66px);width:min(300px,calc(100% - 32px));background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.mmass input{grid-column:1/-1;width:100%;accent-color:#ffc247;min-height:30px}
+.mmass b{color:#ffc247;font-variant-numeric:tabular-nums}
+body:not(.collapsed) .mmass{display:none}
+.tour{position:fixed;left:50%;transform:translateX(-50%);top:max(76px,calc(env(safe-area-inset-top,0px) + 76px));width:min(560px,calc(100% - 32px));background:rgba(12,16,34,.92);border:1px solid var(--c);border-radius:14px;padding:14px 16px;z-index:4}
+.tour b{display:block;color:var(--c);font-size:18px;margin-bottom:4px}
+.tour p{margin:0 0 10px;font-size:16px}
+.tour .tb{display:flex;gap:8px;flex-wrap:wrap}
+.tour .tb button{flex:1 1 70px;min-height:40px}
+.tour .bar{height:3px;background:rgba(255,255,255,.12);border-radius:2px;margin-bottom:10px;overflow:hidden}
+.tour .bar i{display:block;height:100%;background:var(--c);width:0}
+.flat{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:max(44px,calc(env(safe-area-inset-top,0px) + 44px));width:200px;background:rgba(12,16,34,.92);border:1px solid #39d3ff;border-radius:14px;padding:12px;z-index:4;font-size:13px;color:var(--dim)}
+.flat b{color:#39d3ff;display:block;font-size:14px;margin-bottom:6px}
+.flat svg{display:block;width:100%;height:auto;border-radius:8px;background:#0b2a3a}
+@media(max-width:600px){.flat{width:150px;bottom:auto;top:max(76px,calc(env(safe-area-inset-top,0px) + 76px))}.tour{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}}
+.mass{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:14px}
+.mass input{grid-column:1/-1;width:100%;accent-color:#ffc247;min-height:32px}
+.mass b{color:#ffc247;font-variant-numeric:tabular-nums}
+.counter{position:fixed;left:50%;transform:translateX(-50%);top:max(16px,env(safe-area-inset-top,0px));background:var(--panel);border:1px solid #5ef0a0;color:#5ef0a0;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.counter{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 64px);white-space:normal;width:calc(100% - 32px);text-align:center;border-radius:12px}}
+.figBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:auto;flex:none;background:#eef1ff;color:#070a16;border-color:#eef1ff;z-index:3}
+.pad{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:236px;background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3;user-select:none;-webkit-user-select:none}
+.pad .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.pad .ph b{font-size:14px}
+.pad .ph button{flex:none;min-height:34px;padding:4px 12px}
+.pad p{margin:0 0 8px;font-size:13px;color:var(--dim)}
+.pad .grid{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center}
+.pad .grid button,.pad .row button{min-height:48px;padding:0;font-size:18px;touch-action:none}
+.pad .row{display:flex;gap:6px;margin-top:6px}
+.pad .row button{font-size:14px}
+.mvBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(460px,calc(100% - 32px));background:var(--panel);border:1px solid #9ef0ff;border-radius:14px;padding:10px 14px;z-index:4;display:flex;gap:12px;align-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mvBanner p{margin:0;font-size:14px;flex:1}
+.mvBanner b{color:#9ef0ff}
+.mvBanner button{flex:none}
+.fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s;z-index:6}
+@media(max-width:900px){.mvBanner{bottom:auto;top:calc(max(16px,env(safe-area-inset-top,0px)) + 130px)}}
+.tag.findTag{background:#eef1ff;color:#070a16;font-weight:700;transform:translate(-50%,-100%);pointer-events:none;animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{from{margin-top:-4px}to{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){.findTag{animation:none}}
+.figBtn:hover{background:#ffffff;color:#070a16}
+@media(max-width:440px){.mini .lv{font-size:0;padding:0 4px}.mini .lv b{font-size:22px}.mini button{min-width:40px;padding:0 8px}.mini #show{font-size:13px;padding:0 10px}}
+.here{position:fixed;left:0;top:0;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;color:#070a16}
+.here span{background:#ffc247;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.here i{width:2px;height:22px;background:#ffc247}
+.pop{max-height:calc(100% - 20px);overflow-y:auto;cursor:pointer;position:fixed;left:0;top:0;width:min(320px,calc(100% - 20px));background:rgba(12,16,34,.95);border:1px solid var(--c);border-radius:12px;padding:12px 14px;font-size:14px;z-index:5}
+.pop b{display:block;color:var(--c);font-size:16px;margin-bottom:2px}
+.pop .k{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);margin-bottom:6px}
+.pop p{margin:0;color:var(--dim)}
+.pop ul{margin:8px 0 0;padding-left:18px;color:var(--ink);font-size:13.5px}
+.pop li{margin-top:4px}
+.pop ul:empty{display:none}
+.pop button{position:absolute;right:6px;top:6px;min-height:32px;min-width:32px;padding:0;flex:none;font-size:16px;border:0;background:none}
+body.collapsed .panel{display:none}
+.tag{position:fixed;left:0;top:0;cursor:pointer;font-size:13px;font-weight:500;padding:3px 8px;border-radius:6px;background:rgba(7,10,22,.75);white-space:nowrap;transform:translate(-50%,-50%)}
+.hint{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:max(16px,env(safe-area-inset-top,0px));color:var(--dim);font-size:13px}
+@media(max-width:600px){
+.panel{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:auto;padding:12px;max-height:50%}
+h1{font-size:20px}.hint{display:none}
+}
+</style>
+
+<div id="stage"></div>
+<div class="hint">Drag to spin, scroll or pinch to zoom</div>
+<div id="tags"></div>
+<div class="tour" id="tour" hidden>
+  <div class="bar"><i id="tourBar"></i></div>
+  <b id="tourT"></b><p id="tourP"></p>
+  <div class="tb"><button id="tPrev">Back</button><button id="tPause">Pause</button><button id="tNext">Next</button><button id="tEnd">End tour</button></div>
+</div>
+<div class="flat" id="flat" hidden>
+  <b>What the flat object sees</b>
+  <svg viewBox="0 0 160 160"><defs><pattern id="gp" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#39d3ff" stroke-opacity=".25"/></pattern></defs><rect width="160" height="160" fill="url(#gp)"/><circle id="flatC" cx="80" cy="80" r="0" fill="none" stroke="#ffc247" stroke-width="4"/></svg>
+  <div id="flatTxt" style="margin-top:6px">Nothing yet. The ball is above the plane.</div>
+</div>
+<button class="figBtn" id="figBtn" hidden>Find the stick figure</button>
+<div class="tag findTag" id="findTag" hidden>Stick figure is here ▼</div>
+<div class="pad" id="pad" hidden>
+  <div class="ph"><b>Move the stick figure</b><button id="padDone">Done</button></div>
+  <p id="padHint"></p>
+  <div class="grid" id="padGrid">
+    <span></span><button data-k="z" data-v="1" aria-label="Forward">▲</button><span></span>
+    <button data-k="x" data-v="-1" aria-label="Left">◀</button><button data-k="z" data-v="-1" aria-label="Back">▼</button><button data-k="x" data-v="1" aria-label="Right">▶</button>
+  </div>
+  <div class="row" id="padUD"><button data-k="y" data-v="1">Rise</button><button data-k="y" data-v="-1">Sink</button></div>
+  <div class="row" id="padT"><button data-k="t" data-v="-1">◀ Back in time</button><button data-k="t" data-v="1">Time ▶</button></div>
+</div>
+<div class="mvBanner" id="mvBanner" hidden><p><b id="mvHead">Inside another set of dimensions.</b> <span id="mvText"></span></p><button id="mvBack">Back to ours</button></div>
+<div class="fade" id="fade"></div>
+<div class="here" id="here"><span>You are here</span><i></i></div>
+<div class="pop" id="pop" hidden><button id="popX" aria-label="Close">×</button><b id="popT"></b><span class="k" id="popK"></span><p id="popD"></p><ul id="popL"></ul></div>
+
+<div class="mini">
+  <button id="mminus" aria-label="Remove a dimension">−</button>
+  <div class="lv"><b id="mN">12</b> dimensions</div>
+  <button id="mplus" aria-label="Add a dimension">+</button>
+  <button id="home2" aria-label="Home: back to the single point">⌂</button>
+  <button id="show">Show panel</button>
+</div>
+
+<label class="mmass" id="mmassBox" for="mmass" hidden><span>Gold ball mass</span><b id="mmassV">time ×1.00</b><input type="range" id="mmass" min="1" max="10" step="1" value="1"></label>
+
+<div class="panel">
+  <div class="top"><div><h1>Dimensions inside dimensions</h1><p class="by">by Sypher27</p></div><button id="hide">Hide</button></div>
+  <div class="lvl">
+    <button id="minus" aria-label="Remove a dimension">−</button>
+    <div class="lv"><b id="lvN">12</b>dimensions</div>
+    <button id="plus" aria-label="Add a dimension">+</button>
+  </div>
+  <button id="build">Build it up from a point</button>
+  <div class="btns">
+    <button id="homeB">Home</button>
+  </div>
+  <div class="btns">
+    <button id="tourB">Take the tour</button>
+    <button id="flatB" hidden>Flatland demo</button>
+    <button id="unfoldB">Unfold tesseract</button>
+  </div>
+  <ul class="list" id="list"></ul>
+  <p class="note">Each dimension can see the whole of the one below it at once, the way you see a whole drawing on a page. Tap any shell in the scene to read about it.</p>
+  <p class="note">1 to 4 are geometry. 5 to 10 follow a popular way of imagining extra dimensions as timelines, and 11 and 12 come from string theory, and the Infinity Multiverse beyond them is your own theory. Nothing past the 4th has been proven.</p>
+  <div class="btns">
+    <button id="rot4">Rotate in 4D</button>
+    <button id="loopB" class="on">Time loop</button>
+    <button id="unroll">Unroll picture</button>
+    <button id="spin">Pause spin</button>
+    <button id="pointB" hidden>Shrink to one point</button>
+  </div>
+  
+  <label class="mass" for="mass"><span>Gold ball mass (gravity slows time)</span><b id="massV">time ×1.00</b><input type="range" id="mass" min="1" max="10" step="1" value="1"></label>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const DIMS=[
+ {c:'#ffffff',t:'Point',d:"A single point. It has a position but no length, no width and no height, so there is no direction to move in at all. Anything here would be the entire universe, with nowhere to go and nothing beside it.",x:["A point has a position but no size at all.", "There is no front, back or side, so nothing can ever be next to it or bump it.","Nothing can ever change here, because change needs somewhere to go.","A point has no inside or outside. It is the same no matter how you look at it.","It can’t be split in half, because there is nothing to split.","A point has no shape. Calling it a dot is only how we draw it.","There is no distance inside it, so there is nothing to measure. Every point is the same; only its position makes it special.","In maths, a point is so basic that it is never defined. Everything else gets defined in terms of it.","In physics, electrons are treated as point particles, with no size that anyone has been able to measure.", {"t": "Now that the line exists, the point is just one marked spot among its endless points. It has no size, so nothing on the line could ever bump into it.", "min": 1}, {"t": "In the popular timeline picture, the 10th dimension comes all the way back around to a single point that holds everything.", "min": 10}]},
+ {c:'#ff4f8b',t:'Line',d:'One direction only: forward and back. An object here is just a dot, and anything in its way blocks it completely, because there is no way around. Its whole universe is a single track.'},
+ {c:'#39d3ff',t:'Plane',d:"Two directions: length and width, like a sheet of paper. Lines laid side by side make a plane. The flat object can turn and go around things that would block it on a line, but it can never leave the surface.",x:["It can never jump over anything, because over would mean going up, and up is a direction that does not exist in its world. To get past something, it has to go around it.","It sees its world edge-on, so everything looks like line segments of different lengths, never whole shapes.", "A closed circle drawn around something is a perfect wall here, because there is no way over it.", "You need two numbers to say where something is, like coordinates on a map.", "Now there are angles and areas, so real shapes exist: triangles, squares and circles.", "The flat object can truly turn around now, by spinning on the surface.", "A flat object can’t have a tube running through it, or it would split in two.", "A drawing on paper is a perfect 2D world. The paper’s thickness is only so we can hold it.", "A flat object can never be flipped into its mirror image. Its left and right are fixed for good.", "Lines can now cross each other at a single point, which could never happen on a line. But paths can’t pass over one another, so there are no bridges or overpasses.", "Any map drawn on a flat surface needs at most four colours so that no two touching areas match. That is the famous four colour theorem.", "Light and sound would spread out in circles, like ripples on a pond.", "Graphene, a sheet of carbon just one atom thick, is about as close to a real 2D material as we can make.", {"t": "From the 3rd dimension you can see its whole world at once, even the inside of closed shapes.", "min": 3}, {"t": "When the gold ball passes through, all the flat object sees is a circle that grows and shrinks.", "min": 3}]},
+ {c:'#ffc247',t:'Space',d:"Length, width and height: our world. Planes stacked on top of each other make space. The gold ball can move in any direction inside the box, over, under and around anything.",x:["We see the world as flat pictures from our eyes and build depth from them, the same way the flat object sees only segments.", "You need three numbers to say where something is: length, width and height.", "Now you can jump over things, because up exists.", "Knots become possible. A string can tie itself in a knot that can’t be undone without cutting it.", "You can have a tube running right through you, like your digestive system, without splitting in two.", "We only ever see the outside surfaces of things, never all of their insides at once.", "Light and sound spread out in spheres, which is why they fade with distance.", "Gravity and light weaken with the square of distance, because they spread over the surface of a growing sphere.", "Stable orbits, like Earth’s around the Sun, are possible here.", "There are only five perfectly regular solids, such as the cube and the tetrahedron.", "A 3D object can’t be turned into its mirror image. Your left hand will never become a right hand, however you turn it.", "Paths can pass each other without ever crossing, like an overpass over a road.", "A 3D being can see the whole inside of a flat world at once, even inside closed shapes.", "Gravity changes time. The stronger the gravity, the slower clocks tick. This is proven: GPS satellite clocks run about 38 microseconds a day faster than clocks on the ground and have to be corrected. Near a black hole, hours there could be years far away. Slide the gold ball’s mass up and watch its clock loop slow down next to the far clock.", "The ball’s clock: the small gold-rimmed clock circling the ball shows the ball’s time. The white-rimmed clock in the corner is far away and always runs at normal speed. Make the ball heavier and its clock circles slower and its hands turn slower than the far clock’s, because time runs slower near heavy things.", "Gravity bends light too, so massive objects like galaxies act as giant lenses that magnify what is behind them.", "A hollow ball can hold air inside it, something no flat shape could ever do.", "Gravity is spacetime curving, and we feel it right here in our 3D world. The rubber sheet in the bottom of the box shows it: the heavy ball dents the sheet and the marble rolls around the dent. Slide the gold ball’s mass to make the dent deeper. It stays on as you go up, because the curve is really in spacetime, space and time together.", "The three coloured arrows in the corner of the box show the three directions of space: length, width and height.", "Every 3D object casts a flat 2D shadow, like the dark circle under the gold ball on the plane. The higher the ball floats, the bigger and fainter its shadow.", "This is the first dimension where things can hold space inside them. That space is called volume, and it is measured in cubes instead of squares.", "We can move freely in all three directions of space, yet we only ever move one way through time: forward.", {"t": "The tesseract is drawn with the same trick as the ball’s shadow: what you see is the 3D shadow of a 4D shape.", "min": 4}, {"t": "In four dimensions every knot would slip loose, and planets could not hold stable orbits; they would spiral in or fly off.", "min": 4}, {"t": "A 4D being would see inside us the same way, every bone and organ at once, without anything blocking its view.", "min": 4}, {"t": "Looking at the box from outside like this, you see all of its space at once, the way a 4th-dimensional being would see ours.", "min": 4}]},
+ {c:'#b98cff',t:'Tesseract',d:'A fourth direction at right angles to the other three. We can’t point to it, so we draw its shadow: the tesseract, a cube made of eight cubes, with our gold box as one of them. In the timeline picture this direction is time, and the pink loop is a time loop that ends where it began.'},
+ {c:'#5ef0a0',t:'Branching timelines',d:'If the 4th is your one timeline, the 5th holds every other way it could have gone. Every choice and every random event splits off a new branch, so really there would be countless; the model shows a few dozen. Each bubble is a full copy of worlds 1 to 4 with the gold ball somewhere else.'},
+ {c:'#ff8a4c',t:'Every branch at once',d:'From the 6th you see all the branches of our universe’s history together and can jump straight from one to another along the orange arcs, without living through the time in between. It still only covers timelines that start from our own Big Bang.'},
+ {c:'#4d8bff',t:'Other universes',d:'The 7th steps outside our universe. Each coloured bubble is a whole universe that began differently, maybe with stronger gravity or slower light. From here, the entire 6th dimension, every possibility of our universe, looks like one single bubble.'},
+ {c:'#c6ff4a',t:'Their timelines',d:'The 8th dimension holds every possible history of every possible universe. Each universe from the 7th grows its own tree of timelines, so the 8th is a forest of trees, one per universe. The 8th is to the 7th what the 5th was to the 4th.'},
+ {c:'#ff4a5e',t:'Jumping between universes',d:'The 9th lets you jump from any point in any history of any universe to any other. It is the 6th’s hopping, but across the whole forest.'},
+ {c:'#ffffff',t:'Everything at once',d:'Every possibility of every universe, all at once, like a single point that holds everything. Even time stops flowing: past, present and future sit together like pages in a closed book. The popular picture ends here, and string theory also needs exactly ten dimensions.'},
+ {c:'#f6a8ff',t:'Membranes (M-theory)',d:'In 1995 Edward Witten showed five versions of string theory were parts of one theory, M-theory, which needs eleven dimensions. Its strings can stretch into vibrating sheets called branes, and one idea is that our whole universe is a brane floating in a bigger space. The shell ripples to show it.'},
+ {c:'#ffe28a',t:'Two times (F-theory)',d:'F-theory, from Cumrun Vafa in 1996, uses twelve dimensions, though most physicists treat the extra two as a maths tool rather than real places. A separate idea, two-time physics, makes the 12th a second direction of time. The two rings carry arrows of time at right angles.'},
+ {c:'#9ef0ff',t:'Infinity Multiverse (your theory)',d:'Your own theory: beyond all twelve dimensions there are other complete sets of dimensions, each with its own zero to twelve and its own rules and regulations that mirror our universe. Our whole stack is just one bubble among them, the way each timeline was one branch. Every bubble holds its own Infinity Multiverse with more bubbles inside, so it keeps going and never stops.'}];
+DIMS[1].x=[{"t": "A being from the 2nd dimension could lift it off the line and set it down somewhere else. To the object, it would seem to vanish and reappear.", "min": 2}, {"t": "If a 2D shape slid across the line, the object would only see a short segment appear, change length, then vanish.", "min": 2}, "It only ever sees a single point ahead and a single point behind, so its neighbour looks like one dot, never a shape.", "Two objects can never pass each other, so their order on the line is fixed forever.", "If the line secretly curved into a circle, it couldn’t tell. It would just keep going and come back to where it started.", "It can’t have a stomach running through it, because a tube would split its body in two.", "It can only talk to its two neighbours, so any message has to pass down the line one by one.","A line has length but no width. The thickness you see is only so we can draw it.","You need just one number to say where something is, like a spot on a number line.","Length is the only thing you can measure. There are no angles and no areas.","The only shape possible is a segment: a piece of line with two ends.","The object can’t really turn around, because turning needs a second direction. It can only back up.","Even a tiny piece of a line holds endless points, as many as the whole line.","There are only two directions, forward and back. No left, right, up or down.","The object’s whole body is a short segment, so its only size is how long it is.","A message can only travel two ways: toward the front or toward the back.","The number line from maths is a perfect 1D world, with every number as a spot on it."];DIMS[1].d="One direction only: forward and back. A line is endless points in a row. An object here is just a dot, and anything in its way blocks it completely, because there is no way around. Its whole universe is a single track.";
+DIMS[4].x=["A tesseract has 16 corners, 32 edges, 24 square faces and 8 cubes.", "Physics usually treats time as the 4th dimension: our three directions of space plus time make four-dimensional spacetime. This model draws a fourth direction of space as the tesseract, and shows time with the pink time loop. Tap the loop for its own card.", "A 4D being could see all of your insides at once, every bone and organ, without anything blocking its view. That is why the gold ball now shows its core and layers, and the fish shows its bones.", "Example: picture a flat house drawn on paper, with rooms, a locked safe and a flat person inside. The flat person sees only walls, but you see every room, what is in the safe and the person’s insides at once. A 4D being would see a real house the same way: every room, inside every drawer and inside your body.", "A 4D being could take something out of a locked box without opening it, the same way you could lift a dot out of a circle drawn on paper.", "It could go around any wall we build, so no prison or safe of ours could hold it.", "A 4D being could turn your left hand into a right hand by flipping it through the fourth direction.", "If a 4D ball passed through our world, we would see a ball appear, grow, shrink and vanish, just as the flat object saw a circle.", "A 4D being stepping into our world would look like a 3D shape that changes size and form as it moves, because we would only see the slice of it that is in our space.", "Seen from the 4th, our whole 3D world might be one thin slice, like a page in a book.", "Knots come undone in four dimensions, because a string can slip past itself through the extra direction.", "Light and gravity would fade faster with distance, with the cube of the distance instead of the square.", "In four dimensions, two flat planes can meet at just a single point, which is impossible in our world.", "A 4D ball, called a hypersphere, holds far more inside it than a 3D ball of the same width.", "In the late 1800s Charles Hinton made sets of coloured cubes to train people to picture the fourth dimension. He also coined the word tesseract.", "The black hole in the corner of the box curves spacetime so much that time almost stops near it. Tap it for its card.", ];
+DIMS[5].x=["Branches grow out of our world in every direction: up, down, north, south, east and west.", "Every split carries its own small copy of the dimensions, so a whole world lives on every timeline. Big bubbles sit at the ends of branches; small ones sit at the splits.", "The white line is our timeline. Tap any bubble to light up its branch all the way back to our world.", "Each bubble is a full copy of our world with the gold ball somewhere else, so you can compare versions side by side.", "Really there would be countless branches, since every tiny choice or random event splits off a new one. The model shows a few dozen.", "Branches that split off earlier end up more different from ours than ones that split recently.", "Branches split fastest around big events, like a coin flip or a choice, and stay calmer otherwise.", "From the 5th you can only see the other branches. You cannot visit them.","The stick figure walks out from our world and splits into copies at every fork, one heading down each new branch.",  "This is close to the many-worlds interpretation of quantum physics, from Hugh Everett in 1957, where every possible outcome happens in its own branch.", "In real physics, Kaluza–Klein theory in the 1920s used a fifth dimension, curled up tiny, to tie gravity and electromagnetism together.", "This picture of the 5th is a way of imagining it, not proven physics.", {"t": "Jumping between branches only becomes possible at the 6th.", "min": 6}];
+DIMS[6].x=["Hops go both ways and to any branch: forward, backward, or to an earlier point on a branch.", "Each hop lands at one single point, past or future, with no split. Once it lands, that branch keeps splitting like any other.", "The orange balls are hops in progress, going both ways between branches. The stick figure hops between branches on its own: each hop lands at one single point, with no split, and a dashed ghost trail shows the shortcut it took.", "A hop skips all the history in between, like a shortcut across a tree instead of climbing down one branch and up another.", "Every branch here still started from our own Big Bang, with the same laws of physics.", "From outside, the 6th looks like one giant tree, with our timeline as a single twig.", "Each timeline still runs straight forward. Time is not looping here; you are just stepping sideways from one line to another.", "The counter at the top shows how fast the number of branches grows.", "A way of imagining it, not proven physics."];
+DIMS[7].x=["There are many universes now. Small bright bubbles have strong gravity and stay cramped; large faint ones have weak gravity and spread thin; dark ones collapsed or never formed anything.", "Each bubble began with its own Big Bang and has its own laws of physics.", "Tap a bubble to read its rules. Inside each one is its own small set of dimensions.", "Our universe, everything from the 0th to the 6th, is now just the bubble in the middle.", "Bubbles drift, and new ones appear with a flash of light, to show universes being born.", "One universe holds a black hole. Lee Smolin suggested every black hole might give birth to a new universe with slightly different laws.", "Some physicists call this the multiverse, especially in eternal inflation, where new bubble universes keep forming. It is unproven.",  "A way of imagining it, not proven physics."];
+DIMS[8].x=["Each universe’s branches take on its colour, so you can tell the trees apart.", "Dark universes have no branches, because nothing happens in them.",  "Zoom out to see the whole forest side by side.","Tap any universe to fly inside it and walk through its own branching histories.", "A way of imagining it, not proven physics."];
+DIMS[9].x=[ "Each red arc is one jump: from a point in one universe’s history straight to a point in another’s.",  "The red arcs show other jumps between universes.", "A way of imagining it, not proven physics."];
+DIMS[10].x=["In this picture everything is gathered into one point: every universe, every rule set and every history. There is nowhere further to go. Press Shrink to one point to see it.", "That links back to the 0th dimension: both are a single point, at opposite ends of the journey.",  "String theory needs exactly ten dimensions, but it means something different: our four, plus six more curled up tiny at every point of space.", "Those six are thought to be curled into a twisted shape called a Calabi–Yau shape. Tap the white knot to read about it.", "There were five versions of string theory: Type I, Type IIA, Type IIB, and two heterotic ones called SO(32) and E8×E8. All five need ten dimensions.", {"t": "In 1995 Edward Witten showed all five are parts of one bigger theory, M-theory, which needs an 11th dimension.", "min": 11}, "The popular picture of 5 to 10 is a way of imagining it, not proven physics."];
+DIMS[11].x=["Our universe is drawn as one floating brane. Tap the brane for its card.", "Open strings, the green arcs with both ends stuck to the brane, make up matter and light. They can never leave it.", "Closed strings are loops with no ends, like the white ring floating away, so they can leave the brane. Gravity is carried by closed strings, so some may leak away, which could explain why gravity is so weak.", "Two branes colliding could have caused the Big Bang. That is the ekpyrotic idea: watch the pair of branes on the far side.", "Unproven physics."];
+DIMS[12].x=["Tap a ring of arrows for the two-time card.", "F-theory, from Cumrun Vafa in 1996, uses twelve dimensions, but most physicists treat its two extra ones as a maths tool, not real places.", "Itzhak Bars’ two-time physics makes the 12th a second direction of time.",  "This is the outermost shell of the established ideas in this model. Unproven physics.", {"t": "Beyond it sits your own theory, the Infinity Multiverse.", "min": 13}];
+DIMS[13].x=["This is your own theory, not an established one. It is a multiverse of multiverses, one level above everything else in the model.","Tap any of the other bubbles to fly inside it: it opens up into its own complete set of twelve dimensions, in its own colours, with its own rules. Press Back to ours to return.", "Our whole stack, from the single point out to the 12th dimension, is the bubble in the middle.", "It works like timelines one level up: the 5th branched our history, the 7th held other universes, and this holds other whole sets of dimensions.", "Each other bubble has its own rings, one for each of its shells."];
+const NL=DIMS.length-1;
+const dimLabel=k=>k===13?'∞ '+DIMS[k].t:ord(k)+' dimension: '+DIMS[k].t;
+const lvNum=k=>k===13?'∞':String(k);
+const ord=k=>k+(k%100>=11&&k%100<=13?'th':['th','st','nd','rd'][k%10]||'th');
+const COL=DIMS.map(d=>d?new THREE.Color(d.c).getHex():0);
+const RAD=[3,5.5,7,10,16,36,47,62,76,90,104,118,134,430];
+const SHELL=[0,0,0,0,0,34,45,60,74,88,102,116,130,410];
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#070a16');
+scene.fog=new THREE.Fog('#070a16',300,700);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,9000);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.autoRotate=true;controls.autoRotateSpeed=0.6;
+controls.enablePan=false;controls.minDistance=1.5;controls.maxDistance=3000;
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(6,12,8);scene.add(sun);
+const S=12,H=S/2,L=10;
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const root=new THREE.Group();scene.add(root);
+const G=[];for(let i=0;i<=NL;i++){const g=new THREE.Group();root.add(g);G.push(g);}
+const lineMat=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o});
+const fib=(n,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*2.39996;return new THREE.Vector3(Math.cos(th)*r,y,Math.sin(th)*r);};
+const perp=d=>new THREE.Vector3().crossVectors(d,Math.abs(d.y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)).normalize();
+function shell(g,r,col,op=0.5){
+  [[0,0,0],[Math.PI/2,0,0],[0,0,Math.PI/2]].forEach(rt=>{
+    const pts=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));}
+    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat(col,op));l.rotation.set(...rt);g.add(l);});
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r,48,32),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.04,side:THREE.BackSide,depthWrite:false})));
+}
+function branch(a,dir,len,depth,spread,seg,tips,tipOff){
+  const b=a.clone().addScaledVector(dir,len);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);
+  if(!depth){tips.push(b.clone().addScaledVector(dir,tipOff));return;}
+  const axis=depth%2===0?perp(dir):perp(perp(dir)).cross(dir).normalize().lengthSq()?new THREE.Vector3().crossVectors(dir,perp(dir)).normalize():perp(dir);
+  [1,-1].forEach(sg=>branch(b,dir.clone().applyAxisAngle(axis,sg*spread),len*0.78,depth-1,spread,seg,tips,tipOff));
+}
+const segLines=(seg,col,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));return new THREE.LineSegments(g,lineMat(col,op));};
+
+// stars
+{const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<1200;i++){const v=fib(1200,i).multiplyScalar(4200+rnd()*600);p.push(v.x,v.y,v.z);}
+g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8090c0,size:6,fog:false})));}
+
+// 1D line
+const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,L,12),new THREE.MeshBasicMaterial({color:COL[1]}));
+bar.rotation.z=Math.PI/2;bar.position.y=0.05;G[1].add(bar);
+[-1,1].forEach(sd=>{const cap=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.4,16),new THREE.MeshBasicMaterial({color:COL[1]}));cap.rotation.z=-sd*Math.PI/2;cap.position.set(sd*(L/2+0.2),0.05,0);G[1].add(cap);});
+const dot=new THREE.Mesh(new THREE.SphereGeometry(0.22,24,16),new THREE.MeshBasicMaterial({color:0xffffff}));
+const halo=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,16),new THREE.MeshBasicMaterial({color:COL[1],transparent:true,opacity:0.45}));
+dot.add(halo);dot.position.y=0.05;G[1].add(dot);
+// 0D: a single point
+const pt=new THREE.Mesh(new THREE.SphereGeometry(0.16,20,14),new THREE.MeshBasicMaterial({color:0xffffff}));pt.position.y=0.05;G[0].add(pt);
+// once the line exists, the point is just a marked spot on it with no size
+const spot=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.025,8,24),new THREE.MeshBasicMaterial({color:0xffffff}));spot.rotation.y=Math.PI/2;spot.position.y=0.05;G[0].add(spot);
+const ptGlow=new THREE.Mesh(new THREE.SphereGeometry(0.4,20,14),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.25}));pt.add(ptGlow);
+const pointHit=new THREE.Mesh(new THREE.SphereGeometry(0.7,8,6),new THREE.MeshBasicMaterial({visible:false}));pointHit.position.y=0.05;G[0].add(pointHit);
+const lineHit=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,L+0.8,8),new THREE.MeshBasicMaterial({visible:false}));lineHit.rotation.z=Math.PI/2;G[1].add(lineHit);
+
+// 2D plane + picture
+const planeMesh=new THREE.Mesh(new THREE.PlaneGeometry(S-1,S-1),new THREE.MeshBasicMaterial({color:COL[2],transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false}));
+planeMesh.rotation.x=-Math.PI/2;G[2].add(planeMesh);
+{const pg=new THREE.GridHelper(S-1,22,COL[2],COL[2]);pg.material.transparent=true;pg.material.opacity=0.28;G[2].add(pg);}
+G[2].add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(S-1,S-1).rotateX(-Math.PI/2)),lineMat(COL[2])));
+// flatlander: a flat object with one eye, lying in the plane
+const disc=new THREE.Group();disc.position.y=0.04;G[2].add(disc);
+{const sh=new THREE.Shape();sh.moveTo(0.75,0);sh.quadraticCurveTo(0.3,0.42,-0.45,0.3);sh.lineTo(-0.25,0);sh.lineTo(-0.45,-0.3);sh.quadraticCurveTo(0.3,-0.42,0.75,0);
+const body=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:COL[2],side:THREE.DoubleSide}));body.rotation.x=-Math.PI/2;disc.add(body);
+const eye=new THREE.Mesh(new THREE.CircleGeometry(0.1,16),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));eye.rotation.x=-Math.PI/2;eye.position.set(0.38,0.01,-0.08);disc.add(eye);
+const pupil=new THREE.Mesh(new THREE.CircleGeometry(0.045,12),new THREE.MeshBasicMaterial({color:0x070a16,side:THREE.DoubleSide}));pupil.rotation.x=-Math.PI/2;pupil.position.set(0.41,0.02,-0.08);disc.add(pupil);}
+// what a flatlander sees when the 3D ball passes through: a circle
+const slice=new THREE.Mesh(new THREE.RingGeometry(0.82,1,48),new THREE.MeshBasicMaterial({color:0xffc247,side:THREE.DoubleSide}));
+slice.rotation.x=-Math.PI/2;slice.position.y=0.03;root.add(slice);
+const art=["...YY...","..Y..Y..","...YY...",".YYYYYY.","...YY...","...YY...","..Y..Y..",".Y....Y."];
+const pal={'.':0x1b2a55,Y:0xffd23f,K:0x221a10};
+const tiles=[],gt=0.42,lt=L/64;
+art.forEach((row,r)=>[...row].forEach((ch,c)=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:pal[ch],emissive:pal[ch],emissiveIntensity:ch==='Y'?0.25:0.1}));
+  const i=r*8+c;m.userData={a:new THREE.Vector3(-3.5*gt+c*gt,0.06,-3.4+r*gt),b:new THREE.Vector3(-L/2+lt*(i+0.5),0.09,0),delay:i/64};
+  G[2].add(m);tiles.push(m);}));
+let unroll=0,target=0;
+const easeIO=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function placeTiles(){tiles.forEach(m=>{const d=m.userData,e=easeIO(Math.min(1,Math.max(0,unroll*1.6-d.delay*0.6)));
+  m.position.lerpVectors(d.a,d.b,e);m.position.y+=Math.sin(e*Math.PI)*1.6;
+  m.scale.set(gt*0.92*(1-e)+lt*0.96*e,0.06*(1-e)+0.12*e,gt*0.92*(1-e)+0.36*e);});}
+placeTiles();
+
+// 3D box
+const boxEdges=new THREE.EdgesGeometry(new THREE.BoxGeometry(S,S,S));
+G[3].add(new THREE.LineSegments(boxEdges,lineMat(COL[3])));
+const boxHit=new THREE.Mesh(new THREE.BoxGeometry(S,S,S),new THREE.MeshBasicMaterial({color:COL[3],transparent:true,opacity:0.04,side:THREE.BackSide,depthWrite:false}));G[3].add(boxHit);
+const BR=0.85;
+const ball=new THREE.Mesh(new THREE.SphereGeometry(BR,32,24),new THREE.MeshStandardMaterial({color:COL[3],emissive:COL[3],emissiveIntensity:0.25,roughness:0.35}));
+G[3].add(ball);
+const trailN=80,trailG=new THREE.BufferGeometry(),trailP=new Float32Array(trailN*3);
+trailG.setAttribute('position',new THREE.BufferAttribute(trailP,3));
+G[3].add(new THREE.Line(trailG,lineMat(COL[3],0.45)));
+// gravity and time: a clock loop around the ball and a far-away clock for comparison
+function clockFace(r,col){const g=new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:0x0c1022,transparent:true,opacity:0.92,side:THREE.DoubleSide})));
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(r,r*0.07,8,40),new THREE.MeshBasicMaterial({color:col}));g.add(rim);
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2,big=i%3===0;
+    const t=new THREE.Mesh(new THREE.PlaneGeometry(r*(big?0.09:0.05),r*(big?0.22:0.13)),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));
+    t.position.set(Math.sin(a)*r*0.8,Math.cos(a)*r*0.8,0.01);t.rotation.z=-a;g.add(t);}
+  const hand=(len,wid,c)=>{const geo=new THREE.PlaneGeometry(wid,len);geo.translate(0,len/2-wid/2,0);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.z=0.02;g.add(m);return m;};
+  const hr=hand(r*0.5,r*0.1,0xffffff),mn=hand(r*0.75,r*0.06,0xffffff);
+  const cap=new THREE.Mesh(new THREE.CircleGeometry(r*0.08,16),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));cap.position.z=0.03;g.add(cap);
+  g.userData={hr,mn,a:0};return g;}
+const nearClock=clockFace(0.42,0xffc247);G[3].add(nearClock);
+const orbitRing=new THREE.Mesh(new THREE.TorusGeometry(1.6,0.03,8,64),new THREE.MeshBasicMaterial({color:0xffc247,transparent:true,opacity:0.7}));orbitRing.rotation.x=Math.PI/2;G[3].add(orbitRing);let orbitA=0;
+const farClock=clockFace(0.9,0xffffff);farClock.position.set(H-1.6,-H+1.6,H-1.6);G[3].add(farClock);
+let mass=1,timeRate=1;
+// three directions of space, drawn as arrows from one corner of the box
+const AX=[['length',new THREE.Vector3(1,0,0),0xff6b6b],['height',new THREE.Vector3(0,1,0),0x9cff6b],['width',new THREE.Vector3(0,0,1),0x6bd4ff]];
+const axOrigin=new THREE.Vector3(-H,-H,-H);
+AX.forEach(([n,d,c])=>G[3].add(new THREE.ArrowHelper(d,axOrigin,4.2,c,0.7,0.4)));
+// the ball's flat shadow on the plane
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.5,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=0.02;shadow.renderOrder=3;G[3].add(shadow);
+function tickClock(c,da){const u=c.userData;u.a+=da;u.mn.rotation.z=-u.a;u.hr.rotation.z=-u.a/12;c.quaternion.copy(camera.quaternion);}
+const ballAt=(t,v)=>v.set(Math.sin(t*0.41)*3.6,Math.sin(t*0.67)*3.4+0.6,Math.cos(t*0.37)*3.6);
+
+// 4D tesseract: inner cell matches the box at rest
+const V4=[];for(let i=0;i<16;i++)V4.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+const E4=[];for(let i=0;i<16;i++)for(let b=0;b<4;b++){const j=i^(1<<b);if(j>i)E4.push([i,j]);}
+const D=3,K=H*(D+1);
+const tG=new THREE.BufferGeometry(),tP=new Float32Array(E4.length*6);
+tG.setAttribute('position',new THREE.BufferAttribute(tP,3));
+const tessG=new THREE.Group();G[4].add(tessG);
+tessG.add(new THREE.LineSegments(tG,lineMat(COL[4],0.85)));
+const nodeGeo=new THREE.SphereGeometry(0.22,12,8),nodeMat=new THREE.MeshBasicMaterial({color:COL[4]});
+const nodes=V4.map(()=>{const m=new THREE.Mesh(nodeGeo,nodeMat);tessG.add(m);return m;});
+const P3=V4.map(()=>new THREE.Vector3());
+let a4=0,rot4=false;
+function projectTess(){
+  const c=Math.cos(a4),s=Math.sin(a4),c2=Math.cos(a4*0.6),s2=Math.sin(a4*0.6);
+  V4.forEach(([x,y,z,w],i)=>{let X=x*c-w*s,W=x*s+w*c;const Z=z*c2-W*s2;W=z*s2+W*c2;const k=K/(D-W);P3[i].set(X*k,y*k,Z*k);nodes[i].position.copy(P3[i]);});
+  E4.forEach(([i,j],n)=>{const a=P3[i],b=P3[j];tP.set([a.x,a.y,a.z,b.x,b.y,b.z],n*6);});
+  tG.attributes.position.needsUpdate=true;
+}
+projectTess();
+// unfolded tesseract: eight cubes laid out as a 3D cross, like a flattened cardboard box one dimension up
+const crossG=new THREE.Group();G[4].add(crossG);crossG.visible=false;
+const crossT=[[0,0,0],[0,S,0],[S,0,0],[-S,0,0],[0,0,S],[0,0,-S],[0,-S,0],[0,-2*S,0]].map(a=>new THREE.Vector3(...a));
+const faceGeo=new THREE.BoxGeometry(S*0.995,S*0.995,S*0.995);
+const crossCubes=crossT.map((t,i)=>{const g=new THREE.Group();
+  g.add(new THREE.LineSegments(boxEdges,lineMat(COL[4])));
+  g.add(new THREE.Mesh(faceGeo,new THREE.MeshBasicMaterial({color:COL[4],transparent:true,opacity:i?0.07:0,depthWrite:false})));
+  crossG.add(g);return g;});
+let unf=0,unfTarget=0;
+function placeCross(){crossCubes.forEach((c,i)=>{const e=easeIO(Math.min(1,Math.max(0,unf*1.8-(i-1)*0.11)));c.position.copy(crossT[i]).multiplyScalar(e);c.rotation.x=(1-e)*(i%2?0.6:-0.6);});
+  crossG.visible=unf>0.001;tessG.visible=unf<0.001;}
+// time loop: a closed path through time that comes back to its own start
+const loopG=new THREE.Group();G[4].add(loopG);
+const loopCurve=new THREE.CatmullRomCurve3([...Array(10)].map((_,i)=>{const a=i/10*Math.PI*2;return new THREE.Vector3(Math.cos(a)*9.5,Math.sin(a*2)*3.5,Math.sin(a)*9.5);}),true);
+loopG.add(new THREE.Mesh(new THREE.TubeGeometry(loopCurve,240,0.12,8,true),new THREE.MeshBasicMaterial({color:0xff9de2,transparent:true,opacity:0.85})));
+for(let i=0;i<6;i++){const u=(i+0.5)/6,c=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.9,12),new THREE.MeshBasicMaterial({color:0xff9de2}));
+  c.position.copy(loopCurve.getPointAt(u));c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),loopCurve.getTangentAt(u));loopG.add(c);}
+const loopStart=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.08,8,24),new THREE.MeshBasicMaterial({color:0xffffff}));
+loopStart.position.copy(loopCurve.getPointAt(0));loopStart.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),loopCurve.getTangentAt(0));loopG.add(loopStart);
+const traveler=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));
+traveler.add(new THREE.Mesh(new THREE.SphereGeometry(0.5,16,12),new THREE.MeshBasicMaterial({color:0xff9de2,transparent:true,opacity:0.5})));loopG.add(traveler);
+let loopU=0;
+
+// 5D branching timelines: branches grow out of every face of our world, in every direction
+const seg5=[],tips5=[],paths5=[],nodes5=[],nodePaths5=[];
+function grow(a,dir,len,depth,spread,seg,tips,paths,path,tipOff,nodes,nodePaths){
+  const b=a.clone().addScaledVector(dir,len);seg.push(a.x,a.y,a.z,b.x,b.y,b.z);
+  const p=path.concat([b]);
+  if(!depth){const t=b.clone().addScaledVector(dir,tipOff);tips.push(t);paths.push(tipOff?p.concat([t]):p);return;}
+  if(nodes){nodes.push(b.clone());nodePaths.push(p);}
+  const axis=depth%2===0?perp(dir):new THREE.Vector3().crossVectors(dir,perp(dir)).normalize();
+  [1,-1].forEach(sg=>grow(b,dir.clone().applyAxisAngle(axis,sg*spread),len*0.78,depth-1,spread,seg,tips,paths,p,tipOff,nodes,nodePaths));
+}
+[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(d=>{const u=new THREE.Vector3(...d),s=u.clone().multiplyScalar(H);grow(s,u,9,2,0.45,seg5,tips5,paths5,[new THREE.Vector3(),s],3,nodes5,nodePaths5);});
+const lines5=segLines(seg5,COL[5],1);G[5].add(lines5);
+shell(G[5],SHELL[5],COL[5]);
+const ourPath=new THREE.Line(new THREE.BufferGeometry().setFromPoints(paths5[0]),new THREE.LineBasicMaterial({color:0xffffff}));G[5].add(ourPath);
+const hlPath=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xfff27a}));hlPath.visible=false;G[5].add(hlPath);
+const bubbleGeo=new THREE.SphereGeometry(16,20,14),bubbleMat=new THREE.MeshBasicMaterial({color:COL[5],transparent:true,opacity:0.07,depthWrite:false});
+const minis=[];
+function makeMini(p,sc,full,path,isTip){
+  const w=new THREE.Group();w.position.copy(p);w.scale.setScalar(sc);
+  const bub=new THREE.Mesh(bubbleGeo,bubbleMat);w.add(bub);
+  w.add(new THREE.LineSegments(boxEdges,lineMat(COL[3])));
+  if(full)w.add(new THREE.LineSegments(tG,lineMat(COL[4],0.6)));
+  w.add(planeMesh.clone());if(full)w.add(bar.clone());
+  const b=ball.clone();b.scale.setScalar(1.6);w.add(b);
+  const m={b,w,bub,path,ph:2+minis.length*2.3,p:p.clone(),isTip};minis.push(m);G[5].add(w);return m;}
+tips5.forEach((p,i)=>makeMini(p,0.17,true,paths5[i],true));
+nodes5.forEach((p,i)=>makeMini(p,0.1,false,nodePaths5[i],false));
+
+// 6D every branch at once: hops go both ways, to any branch, past or future
+shell(G[6],SHELL[6],COL[6]);
+const arcMid=(a,b,r)=>{const m=a.clone().add(b).multiplyScalar(0.5);if(m.lengthSq()<1)m.copy(perp(a.clone().normalize()));return m.setLength(Math.max(r,m.length()+4));};
+for(let i=0;i<14;i++){const a=minis[(i*7)%minis.length].p,b=minis[(i*11+5)%minis.length].p;if(a.equals(b))continue;
+  const cv=new THREE.QuadraticBezierCurve3(a,arcMid(a,b,SHELL[6]-4),b);G[6].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(40)),lineMat(COL[6],0.55)));}
+function jumper(col,r){const j=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),new THREE.MeshBasicMaterial({color:0xffffff}));
+  j.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.7,20,14),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.45})));return j;}
+const bez=(a,m,b,u,out)=>{const iu=1-u;return out.set(iu*iu*a.x+2*iu*u*m.x+u*u*b.x,iu*iu*a.y+2*iu*u*m.y+u*u*b.y,iu*iu*a.z+2*iu*u*m.z+u*u*b.z);};
+const hops6=[0,1,2,3,4].map(i=>{const j=jumper(COL[6],0.7);G[6].add(j);return {j,a:minis[i*5].p,b:minis[(i*5+9)%minis.length].p,u:i*0.2,m:null};});
+function hop6Update(dt){hops6.forEach(h=>{h.u+=dt*0.4;if(h.u>=1){h.u=0;h.a=h.b;let n;do{n=minis[Math.floor(Math.random()*minis.length)].p;}while(n===h.a);h.b=n;h.m=null;}
+  if(!h.m)h.m=arcMid(h.a,h.b,SHELL[6]-4);bez(h.a,h.m,h.b,h.u,h.j.position);});}
+
+// 7D other universes: many bubbles, each with its own Big Bang and its own rules
+shell(G[7],SHELL[7],COL[7]);
+const RULES={
+ normal:["Gravity like ours, but light travels ten times slower, so seeing anything far away takes ages.","Very like ours, but the electron is a little heavier, so atoms are smaller and chemistry works differently.","It has four directions of space, so planets cannot hold stable orbits and spiral into their stars.","No electromagnetism: no light and no chemistry, just dark clumps pulled together by gravity."],
+ strong:["Gravity twice as strong as ours. Stars burn out fast and everything is squeezed into a small, cramped bubble.","Gravity a hundred times stronger. It pulled back together soon after its Big Bang and stayed tiny."],
+ weak:["Gravity far weaker than ours. Gas never clumps into stars, so it stays thin and spread out.","Almost no gravity at all. It is huge, faint and nearly empty, a thin mist of particles."],
+ dark:["Collapsed back on itself soon after its Big Bang. Dark and empty.","Expanded so fast that nothing could ever form. Dark and empty."]};
+const unis=[];const UN=24;
+for(let i=0;i<UN;i++){
+  const type=i%6===0?'dark':i%6===1?'strong':i%6===2?'weak':'normal';
+  const dir=fib(UN,i),p=dir.clone().multiplyScalar(53);
+  const r=type==='strong'?2.4:type==='weak'?5.6:type==='dark'?3.6:4.2;
+  const col=type==='dark'?new THREE.Color(0x2a2d3a):new THREE.Color().setHSL((i*0.137)%1,type==='weak'?0.5:0.9,type==='strong'?0.65:type==='weak'?0.75:0.6);
+  const u=new THREE.Group();u.position.copy(p);
+  const bub=new THREE.Mesh(new THREE.SphereGeometry(r,22,14),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:type==='weak'?0.08:type==='strong'?0.32:type==='dark'?0.6:0.16,depthWrite:false}));u.add(bub);
+  if(type!=='dark'){
+    u.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r*0.57,i%3),new THREE.MeshBasicMaterial({color:col,wireframe:true})));
+    const inner=new THREE.Group();inner.add(new THREE.LineSegments(boxEdges,lineMat(0xffffff,0.6)));inner.add(planeMesh.clone());inner.scale.setScalar(r*0.045);u.add(inner);
+    u.add(new THREE.Mesh(new THREE.SphereGeometry(type==='strong'?0.8:0.45,12,8),new THREE.MeshBasicMaterial({color:0xffffff})));}
+  G[7].add(u);
+  unis.push({u,bub,dir,p,col,type,r,rules:RULES[type][Math.floor(i/6)%RULES[type].length],spin:0.2+rnd()*0.6,ph:rnd()*6.28,born:(i===4||i===15),bh:i===3});
+}
+
+// 8D their timelines: every universe grows its own tree, in its own colour
+const tips8=[];
+unis.forEach(o=>{o.paths=[];if(o.type==='dark')return;const seg=[],tips=[];
+  grow(o.p.clone().addScaledVector(o.dir,o.r+0.2),o.dir,5,2,0.5,seg,tips,o.paths,[o.p.clone()],0);
+  tips.forEach(t=>tips8.push(t));G[8].add(segLines(seg,o.col.getHex(),0.9));});
+{const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(tips8.flatMap(v=>[v.x,v.y,v.z]),3));
+G[8].add(new THREE.Points(tg,new THREE.PointsMaterial({color:COL[8],size:1.4})));}
+shell(G[8],SHELL[8],COL[8]);
+
+// 9D jumping between universes
+shell(G[9],SHELL[9],COL[9]);
+const jump9=[];
+for(let i=0;i<tips8.length;i+=3){const a=tips8[i],b=tips8[(i+12)%tips8.length],m=a.clone().add(b).multiplyScalar(0.5);if(m.lengthSq()<1)m.set(0,1,0);m.setLength(SHELL[9]-4);
+  const cv=new THREE.QuadraticBezierCurve3(a,m,b);jump9.push(cv);G[9].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(48)),lineMat(COL[9],0.7)));}
+const j9=jumper(COL[9],1.2);G[9].add(j9);
+
+// 10D everything at once
+shell(G[10],SHELL[10],COL[10],0.35);
+{const n=3000,p=new Float32Array(n*3);for(let i=0;i<n;i++){const v=fib(n,i).multiplyScalar(SHELL[10]-1-rnd()*5);p.set([v.x,v.y,v.z],i*3);}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+var dust=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:0.9,transparent:true,opacity:0.8}));G[10].add(dust);}
+
+// 11D membranes
+const memG=new THREE.IcosahedronGeometry(SHELL[11],5),memBase=memG.attributes.position.array.slice();
+G[11].add(new THREE.Mesh(memG,new THREE.MeshBasicMaterial({color:COL[11],wireframe:true,transparent:true,opacity:0.16})));
+shell(G[11],SHELL[11]+3,COL[11],0.3);
+function ripple(t){const a=memG.attributes.position.array,R=SHELL[11];
+  for(let i=0;i<a.length;i+=3){const x=memBase[i],y=memBase[i+1],z=memBase[i+2];const k=1+0.03*Math.sin(3*x/R*3+t)*Math.sin(3*y/R*3+t*1.3)+0.02*Math.sin(4*z/R*3-t*0.8);a[i]=x*k;a[i+1]=y*k;a[i+2]=z*k;}
+  memG.attributes.position.needsUpdate=true;}
+
+// 12D two times
+const R12=SHELL[12];
+G[12].add(new THREE.Mesh(new THREE.SphereGeometry(R12,48,32),new THREE.MeshBasicMaterial({color:COL[12],transparent:true,opacity:0.035,side:THREE.BackSide,depthWrite:false})));
+const timeRings=[new THREE.Euler(0,0,0),new THREE.Euler(0,0,Math.PI/2)].map((eu,ri)=>{
+  const g=new THREE.Group();g.rotation.copy(eu);G[12].add(g);
+  const pts=[];for(let i=0;i<=160;i++){const a=i/160*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*R12,0,Math.sin(a)*R12));}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat(COL[12],0.9)));
+  const arrows=[];for(let i=0;i<8;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(2,5.5,16),new THREE.MeshBasicMaterial({color:COL[12]}));g.add(c);arrows.push(c);}
+  return {g,arrows,dir:ri?-1:1};
+});
+const up=new THREE.Vector3(0,1,0),tan=new THREE.Vector3();
+function moveTime(t){timeRings.forEach(({arrows,dir})=>arrows.forEach((c,i)=>{const a=dir*t*0.25+i/8*Math.PI*2;
+  c.position.set(Math.cos(a)*R12,0,Math.sin(a)*R12);tan.set(-Math.sin(a)*dir,0,Math.cos(a)*dir);c.quaternion.setFromUnitVectors(up,tan);}));}
+
+// tags
+const tagBox=document.getElementById('tags'),tagEls=[];
+const tagDir=new THREE.Vector3(0.62,0.66,0.42).normalize();
+const tagPos=[()=>new THREE.Vector3(0,1,0),()=>new THREE.Vector3(L/2+0.4,0.7,0),()=>new THREE.Vector3(H-0.5,0.2,H-0.5),()=>new THREE.Vector3(H,H,H),()=>P3[15]];
+for(let k=0;k<=NL;k++){const el=document.createElement('div');el.className='tag';el.style.color=DIMS[k].c;el.textContent=dimLabel(k).toLowerCase();tagBox.appendChild(el);tagEls.push(el);
+  if(k>=5)tagPos.push(()=>tagDir.clone().applyAxisAngle(up,(k-5)*0.5).multiplyScalar(SHELL[k]));}
+const loopTag=document.createElement('div');loopTag.className='tag';loopTag.style.color='#ff9de2';loopTag.textContent='time loop: start = end';tagBox.appendChild(loopTag);
+const hereEl=document.getElementById('here');
+const nearTag=document.createElement('div');nearTag.className='tag';nearTag.style.color='#ffc247';tagBox.appendChild(nearTag);
+const axTags=AX.map(([n,d,c])=>{const el=document.createElement('div');el.className='tag';el.style.color='#'+c.toString(16).padStart(6,'0');el.textContent=n;tagBox.appendChild(el);return {el,p:axOrigin.clone().addScaledVector(d,5)};});
+const farTag=document.createElement('div');farTag.className='tag';farTag.style.color='#ffffff';farTag.textContent='far clock: normal time';tagBox.appendChild(farTag);
+// ===== extras: cards, stick figure, fish, black holes, Big Bang, rubber sheet, branes, multiverse =====
+const taps=[];const addTap=(o,card,when)=>taps.push({o,card,when:when||(()=>true)});
+const xtags=[];const addXTag=(txt,col,pos,when)=>{const el=document.createElement('div');el.className='tag';el.style.color=col;el.textContent=txt;tagBox.appendChild(el);xtags.push({el,pos,when});return el;};
+const hitMat=new THREE.MeshBasicMaterial({visible:false});
+const hex=c=>'#'+new THREE.Color(c).getHexString();
+
+// --- 4D view of the gold ball: core and layers, seen all at once ---
+ball.material.transparent=true;
+const ballInner=new THREE.Group();ball.add(ballInner);
+[[0.75,0xffb020,0.35],[0.5,0xff8a1a,0.45],[0.28,0xff5a10,0.6]].forEach(([r,c,o])=>ballInner.add(new THREE.Mesh(new THREE.SphereGeometry(BR*r,24,16),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}))));
+ballInner.add(new THREE.Mesh(new THREE.SphereGeometry(BR*0.12,16,10),new THREE.MeshBasicMaterial({color:0xffffff})));
+const CARD_BALL4={t:'Gold ball, seen from the 4th dimension',c:'#ffc247',k:'A way of picturing it',d:'From the 4th dimension you would see every part of the ball at once: the surface, the core and every layer between, without cutting it open.',x:['It is still solid. You just see all of it together, the way you see the whole inside of a circle drawn on paper.','The rings are its layers and the bright dot is its core.','Its clock still slows down when you make it heavier.']};
+const CARD_BALL3={t:'Gold ball',c:'#ffc247',k:'Real geometry',d:'A solid ball floating in 3D space. From here we only see its outside surface; to see its middle we would have to cut it open.',x:['Slide its mass to make it heavier: its clock slows down, because time runs slower near heavy things.']};
+addTap(ball,()=>level>=4?CARD_BALL4:CARD_BALL3,()=>level>=3);
+
+// --- 3D fish (replaces the flat object once the 3rd dimension exists) ---
+const fish3=new THREE.Group();G[3].add(fish3);
+const fishMat=new THREE.MeshStandardMaterial({color:COL[2],emissive:COL[2],emissiveIntensity:0.3,transparent:true});
+{const body=new THREE.Mesh(new THREE.SphereGeometry(0.45,24,16),fishMat);body.scale.set(1.5,0.75,0.5);fish3.add(body);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.5,4),fishMat);tail.rotation.z=-Math.PI/2;tail.scale.z=0.25;tail.position.x=-0.78;fish3.add(tail);
+ const fin=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.3,3),fishMat);fin.position.set(-0.05,0.38,0);fin.scale.z=0.3;fish3.add(fin);
+ [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));e.position.set(0.45,0.1,0.17*s);fish3.add(e);
+   const pu=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6),new THREE.MeshBasicMaterial({color:0x070a16}));pu.position.set(0.5,0.1,0.21*s);fish3.add(pu);});}
+const bones=new THREE.Group();fish3.add(bones);
+{const boneMat=new THREE.MeshBasicMaterial({color:0xf3ead2});
+ const spine=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,1.2,6),boneMat);spine.rotation.z=Math.PI/2;spine.position.x=-0.05;bones.add(spine);
+ for(let i=0;i<7;i++){const x=-0.45+i*0.14,r=0.26*Math.sin((i+1)/8*Math.PI)+0.05;
+   const rib=new THREE.Mesh(new THREE.TorusGeometry(r,0.012,4,16,Math.PI),boneMat);rib.rotation.y=Math.PI/2;rib.rotation.x=Math.PI;rib.position.x=x;rib.scale.set(1,1,0.55);bones.add(rib);}
+ const skull=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),new THREE.MeshBasicMaterial({color:0xf3ead2,wireframe:true}));skull.position.x=0.46;bones.add(skull);
+ const heart=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),new THREE.MeshBasicMaterial({color:0xff3355}));heart.position.set(0.25,-0.12,0);bones.add(heart);
+ const gut=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8),new THREE.MeshBasicMaterial({color:0xff9a3d}));gut.scale.set(1.6,0.7,0.8);gut.position.set(-0.05,-0.1,0);bones.add(gut);}
+const fishHit=new THREE.Mesh(new THREE.SphereGeometry(0.8,8,6),hitMat);fish3.add(fishHit);
+addTap(fishHit,()=>level>=4?{t:'Fish, seen from the 4th dimension',c:hex(COL[2]),k:'A way of picturing it',d:'A 4D view shows the fish’s bones and insides all at once: its spine, ribs, skull, heart and gut, without cutting it open.',x:['That is how a 4D being would see us too: every bone and organ at once.']}
+  :{t:'Fish',c:hex(COL[2]),k:'Real geometry',d:'With a third direction, the flat object becomes a solid fish. Now it can swim over and under things instead of only going around them.',x:['From outside you only see its scales, never its insides.']},()=>level>=3);
+
+// --- black hole: in our box (3D/4D) and inside one universe bubble (7D) ---
+function makeBH(sc){const g=new THREE.Group();g.scale.setScalar(sc);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55,24,16),new THREE.MeshBasicMaterial({color:0x000000})));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.68,0.04,8,40),new THREE.MeshBasicMaterial({color:0xffe2b0}));g.add(ring);
+  const disc=new THREE.Mesh(new THREE.RingGeometry(0.85,1.9,48),new THREE.MeshBasicMaterial({color:0xff7a3d,transparent:true,opacity:0.55,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));disc.rotation.x=-Math.PI/2+0.35;g.add(disc);
+  const inner=new THREE.Mesh(new THREE.RingGeometry(0.62,1.1,48),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.5,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));inner.rotation.x=-Math.PI/2+0.35;g.add(inner);
+  const hit=new THREE.Mesh(new THREE.SphereGeometry(1.9,8,6),hitMat);g.add(hit);g.userData={ring,disc,hit};return g;}
+const BH_FACTS=['The event horizon is the edge of no return: once anything crosses it, nothing can come back out, not even light.','At the centre is the singularity, where spacetime curves so much that the maths breaks down. Nobody knows what really happens there.','Time slows down near it. Close to the horizon, an hour could be years for someone far away.','The orange disc is hot gas swirling in, and the bright ring is light bent all the way around the black hole by its gravity.','Hawking radiation: Stephen Hawking showed black holes should slowly leak energy and eventually evaporate. It has not been observed yet.','Wormholes: the maths allows tunnels through spacetime linking distant places, a bit like the 6th dimension’s hops. None has been found.','Baby universes: Lee Smolin suggested each black hole might give birth to a new universe with slightly different laws. Unproven.','Real black holes have been photographed: the Event Horizon Telescope imaged the one in galaxy M87 in 2019 and the one at the centre of our Milky Way in 2022.'];
+const CARD_BH={t:'Black hole',c:'#ff7a3d',k:'Real physics, with unproven ideas',d:'A place where so much mass is squeezed into so little space that nothing can escape its gravity, not even light.',x:BH_FACTS};
+const bh3=makeBH(1);bh3.position.set(-4.3,3.9,4.3);G[3].add(bh3);addTap(bh3.userData.hit,()=>CARD_BH,()=>level>=3);
+addXTag('black hole','#ff9a5c',()=>bh3.position.clone().setY(bh3.position.y+2.1),()=>level>=3&&level<=4);
+const bhUni=unis.find(o=>o.bh);const bh7=makeBH(1.1);bhUni.u.add(bh7);bh7.position.set(1.4,1.2,0);
+addTap(bh7.userData.hit,()=>({t:'Black hole in another universe',c:'#ff7a3d',k:'Unproven idea',d:'This universe has a black hole too. Lee Smolin’s idea is that every black hole might give birth to a brand-new universe with slightly different laws, so universes could have families.',x:BH_FACTS}),()=>level>=7);
+
+// --- Big Bang: the bell shape, starting at a tiny point and widening over time ---
+const bbR=s=>0.05+0.45*(1-Math.exp(-s*18))+0.55*s+0.6*s*s*s,BBL=8.6;
+const bang=new THREE.Group();bang.position.set(-4.5,4.1,-4.1);G[3].add(bang);
+{const pts=[];for(let i=0;i<=40;i++){const s=i/40;pts.push(new THREE.Vector2(bbR(s),s*BBL));}
+ const lathe=new THREE.Mesh(new THREE.LatheGeometry(pts,40),new THREE.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false}));lathe.rotation.z=-Math.PI/2;bang.add(lathe);
+ [0.08,0.25,0.45,0.65,0.85,1].forEach(s=>{const r=bbR(s),c=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;c.push(new THREE.Vector3(s*BBL,Math.cos(a)*r,Math.sin(a)*r));}
+   bang.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c),lineMat(0xffd36b,0.7)));});
+ const gp=[];for(let i=0;i<160;i++){const s=0.35+rnd()*0.65,r=bbR(s)*0.8*Math.sqrt(rnd()),a=rnd()*6.28;gp.push(s*BBL,Math.cos(a)*r,Math.sin(a)*r);}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));bang.add(new THREE.Points(gg,new THREE.PointsMaterial({color:0xfff0c0,size:0.07})));
+ const seedPt=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));bang.add(seedPt);
+ addTap(lathe,()=>({t:'Big Bang',c:'#ffd36b',k:'Real physics',d:'Our universe began about 13.8 billion years ago, extremely hot and dense, and has been expanding ever since. The bell starts at a tiny point and widens as time goes on.',x:['The long direction of the bell is time, so this is really a spacetime picture: each ring across it is the whole universe at one moment.','Right after the start, a burst of extremely fast expansion called inflation is thought to have happened, which is why the bell flares out so quickly at first.','About 380,000 years in, the universe cooled enough for light to travel freely. That light is still all around us as the cosmic microwave background.','The first stars and galaxies, the little dots, formed a few hundred million years later.','The expansion is speeding up today, driven by something we call dark energy, so the bell widens faster at the far end.','The Big Bang was not an explosion in space. Space itself has been stretching everywhere at once.']}),()=>level>=3);}
+addXTag('Big Bang','#ffd36b',()=>bang.position.clone().add(new THREE.Vector3(0.2,0.7,0)),()=>level>=3&&level<=4);
+
+// --- rubber sheet (3D, stays on through the 4th): a heavy ball dents spacetime ---
+const rubG=new THREE.Group();rubG.position.set(0,-1.6,0);G[3].add(rubG);
+const rubGeo=new THREE.PlaneGeometry(8,8,40,40);rubGeo.rotateX(-Math.PI/2);const rubBase=rubGeo.attributes.position.array.slice();
+const rubMesh=new THREE.Mesh(rubGeo,new THREE.MeshBasicMaterial({color:COL[4],wireframe:true,transparent:true,opacity:0.45}));rubG.add(rubMesh);
+const rubBall=new THREE.Mesh(new THREE.SphereGeometry(0.6,20,14),new THREE.MeshStandardMaterial({color:COL[3],emissive:COL[3],emissiveIntensity:0.3}));rubG.add(rubBall);
+const marble=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));rubG.add(marble);
+const dent=r=>-(1.4+mass*0.28)*Math.exp(-r*r/4.5);let rubMass=-1;
+function rubUpdate(){if(rubMass!==mass){rubMass=mass;const a=rubGeo.attributes.position.array;for(let i=0;i<a.length;i+=3)a[i+1]=dent(Math.hypot(rubBase[i],rubBase[i+2]));rubGeo.attributes.position.needsUpdate=true;rubBall.scale.setScalar(0.8+mass*0.06);rubBall.position.y=dent(0)+0.5*rubBall.scale.x;}
+  const ang=tt*(0.6+mass*0.08);marble.position.set(Math.cos(ang)*2.2,dent(2.2)+0.22,Math.sin(ang)*2.2);}
+addTap(rubMesh,()=>({t:'Rubber sheet',c:hex(COL[4]),k:'A way of picturing it',d:'A picture of gravity in Einstein’s theory: a heavy ball dents the sheet of spacetime, and smaller things roll toward it along the curve.',x:['The heavier the ball, the deeper the dent. Slide the gold ball’s mass and watch it sink.','The white marble circling the dent is like a planet in orbit: it keeps falling toward the ball but keeps missing.','Real spacetime curves in every direction at once, and time curves too. A flat sheet is a simplified picture.']}),()=>level>=4);
+addXTag('rubber sheet: gravity dents spacetime','#c9a6ff',()=>new THREE.Vector3(0,-1.2,4.6),()=>level>=3&&level<=4);
+
+// --- time loop card ---
+addTap(loopG.children[0],()=>({t:'Time loop',c:'#ff9de2',k:'Unproven physics',d:'A closed loop through time: travel along it and you arrive back at the exact moment you started, marked start = end. Normal time is a straight line that only goes forward.',x:['It comes from Einstein’s general relativity, which treats our three directions of space plus time as one four-dimensional spacetime. A time loop needs all four at once, because it is a path through space and time together.','Heavy things curve spacetime, and that curve is what we feel as gravity. A time loop needs spacetime bent so far that time curves all the way back to its own start.','Physicists call these loops closed timelike curves. Kurt Gödel found one in Einstein’s equations in 1949, and others turn up around spinning black holes and wormholes.','Nobody has ever found one, and most physicists think something prevents them. Stephen Hawking called this chronology protection.',]}),()=>level>=4&&loopG.visible);
+
+// --- 5D/6D: branch bubbles, our timeline, the counter ---
+const CARD_BRANCH=m=>({t:'A branch timeline',c:hex(COL[5]),k:'A way of imagining it',d:'One of the ways our history could have gone. This bubble holds a complete copy of the dimensions, but here the gold ball is somewhere else.',x:[m.isTip?'It sits at the end of a branch.':'It sits right at a split, where one history became two.','The yellow line traces its branch all the way back to our world.',...(level>=6?['From the 6th you could hop here: one hop, to one single point, with no split.']:['From the 5th you can only see it, not visit it.'])]});
+let hopTarget=null;
+minis.forEach(m=>addTap(m.bub,()=>{if(ctrl&&level>=5&&level<=7){ctrlTapMini(m);return null;}hlPath.geometry.dispose();hlPath.geometry=new THREE.BufferGeometry().setFromPoints(m.path);hlPath.visible=true;return CARD_BRANCH(m);},()=>level>=5));
+addXTag('our timeline','#ffffff',()=>tips5[0].clone().add(new THREE.Vector3(0,3.5,0)),()=>level>=5&&level<=6);
+const counterEl=document.createElement('div');counterEl.className='counter';document.body.appendChild(counterEl);
+let flash6=0;
+
+// --- 7D: our universe label, bubble cards ---
+addXTag('our universe','#ffffff',()=>new THREE.Vector3(0,SHELL[6]+3,0),()=>level>=7&&level<=8);
+unis.forEach(o=>addTap(o.bub,()=>level===8&&o.type!=='dark'?(enterUni(o),null):({t:o.type==='dark'?'A dark universe':'Another universe',c:o.type==='dark'?'#8a90a8':'#'+o.col.getHexString(),k:'A way of imagining it',d:o.rules,x:['It began with its own Big Bang, separate from ours.',...(o.type==='dark'?['Nothing formed here, so it has no timelines.']:['Inside is its own complete set of dimensions, shown by the tiny box and plane.']),o.type==='strong'?'Small and bright: strong gravity keeps it cramped.':o.type==='weak'?'Large and faint: weak gravity lets it spread thin.':o.type==='dark'?'Dark: nothing could form here.':'Its size is close to ours.',...(o.bh?['It holds a black hole. Tap it for its own card.']:[]),level>=9?'From the 9th you could jump across into it.':'From the 7th you can see it, but not go inside.']}),()=>level>=7));
+
+// --- 10D: Calabi–Yau shape and shrinking to one point ---
+const calabi=new THREE.Group();calabi.position.set(52,76,0);G[10].add(calabi);
+calabi.add(new THREE.Mesh(new THREE.TorusKnotGeometry(3,0.8,220,16,2,5),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.55})));
+const calHit=new THREE.Mesh(new THREE.SphereGeometry(4.5,8,6),hitMat);calabi.add(calHit);
+const smallCal=[];for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.TorusKnotGeometry(0.8,0.22,80,8,2,5),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.4}));m.position.copy(fib(10,i).multiplyScalar(95));G[10].add(m);smallCal.push(m);}
+addTap(calHit,()=>({t:'Calabi–Yau shape',c:'#ffffff',k:'Unproven physics',d:'String theory needs ten dimensions. The six we cannot see are thought to be curled up into a tiny twisted shape like this, sitting at every single point of space, far too small to notice.',x:['It is named after the mathematicians Eugenio Calabi and Shing-Tung Yau.','The exact way the six dimensions are curled would decide which particles and forces exist.','There is an enormous number of possible shapes, and nobody knows which one, if any, is ours.','The small knots scattered around stand for the same shape repeated at every point.']}),()=>level>=10);
+addXTag('Calabi–Yau shape','#ffffff',()=>calabi.position.clone().add(new THREE.Vector3(0,6,0)),()=>level===10);
+let shrinkT=-1;const glowPt=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));scene.add(glowPt);
+
+// --- 11D: branes, open and closed strings, colliding branes ---
+const ourBrane=new THREE.Group();ourBrane.position.set(109,0,0);G[11].add(ourBrane);
+const braneMesh=new THREE.Mesh(new THREE.PlaneGeometry(26,26,14,14).rotateY(Math.PI/2),new THREE.MeshBasicMaterial({color:COL[11],wireframe:true,transparent:true,opacity:0.5}));ourBrane.add(braneMesh);
+ourBrane.add(new THREE.Mesh(new THREE.PlaneGeometry(26,26).rotateY(Math.PI/2),new THREE.MeshBasicMaterial({color:COL[11],transparent:true,opacity:0.08,side:THREE.DoubleSide,depthWrite:false})));
+[[0,5,4],[0,-6,-3],[0,2,-8],[0,-3,7]].forEach(([x,y,z],i)=>{const a=new THREE.Mesh(new THREE.TorusGeometry(1.2,0.1,6,18,Math.PI),new THREE.MeshBasicMaterial({color:0x8affc1}));a.rotation.z=-Math.PI/2;a.rotation.x=i*0.8;a.position.set(x,y,z);ourBrane.add(a);});
+const closedStr=new THREE.Mesh(new THREE.TorusGeometry(1.2,0.12,8,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}));closedStr.rotation.y=Math.PI/2;ourBrane.add(closedStr);
+addTap(braneMesh,()=>({t:'Our brane',c:hex(COL[11]),k:'Unproven physics',d:'In M-theory our whole universe could be a 3D membrane, or brane, floating in a higher-dimensional space.',x:['Open strings, the green arcs with both ends stuck to the brane, make up matter and light. They can never leave it, which would be why we cannot see the extra dimensions.','Closed strings are loops with no ends, like the white ring, so they can float off the brane. Gravity is carried by closed strings, so some of it may leak away, which could explain why gravity is so weak compared with the other forces.','Unproven: nobody has found evidence of other branes.']}),()=>level>=11);
+addXTag('our brane','#f6a8ff',()=>new THREE.Vector3(109,15,0),()=>level===11);
+const braneA=new THREE.Mesh(new THREE.PlaneGeometry(22,22,10,10).rotateY(Math.PI/2),new THREE.MeshBasicMaterial({color:0xf6a8ff,wireframe:true,transparent:true,opacity:0.5}));
+const braneB=braneA.clone();G[11].add(braneA);G[11].add(braneB);
+const bang11=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0}));bang11.position.set(-109,0,0);G[11].add(bang11);
+addTap(braneA,()=>({t:'Colliding branes',c:'#f6a8ff',k:'Unproven physics',d:'The ekpyrotic idea, from Paul Steinhardt, Neil Turok and others around 2001: two branes drifting through the extra dimension could collide, and the crash could be what we call the Big Bang.',x:['In some versions it happens again and again: crash, expand, drift apart, crash again. That is called a cyclic universe.','It is one of several competing ideas about how the Big Bang happened, and it is unproven.']}),()=>level>=11);
+addXTag('colliding branes: a Big Bang?','#f6a8ff',()=>new THREE.Vector3(-109,14,0),()=>level===11);
+
+// --- 12D: tappable time rings ---
+timeRings.forEach(r=>{const h=new THREE.Mesh(new THREE.TorusGeometry(R12,4,6,64),hitMat);h.rotation.x=Math.PI/2;r.g.add(h);
+  addTap(h,()=>({t:'Two directions of time',c:hex(COL[12]),k:'Unproven physics',d:'Each ring of arrows is a direction of time. We live with one; two-time physics, from Itzhak Bars, adds a second one at right angles.',x:['F-theory, from Cumrun Vafa in 1996, also uses twelve dimensions, but most physicists treat its two extra ones as a maths tool rather than real places.','In two-time physics our ordinary one-time world is a kind of shadow of a bigger picture with two times.','This is the outermost shell of the established ideas in this model.']}),()=>level>=12);});
+
+// --- 13: the user's multiverse of whole dimension sets ---
+shell(G[13],SHELL[13],COL[13],0.4);
+G[13].add(new THREE.Mesh(new THREE.SphereGeometry(137,40,28),new THREE.MeshBasicMaterial({color:COL[13],transparent:true,opacity:0.05,side:THREE.BackSide,depthWrite:false})));
+const MV_TEXT=['Its rules mirror ours, but its time runs the other way.','Its rules mirror ours, with left and right swapped everywhere.','Its rules mirror ours, but its stack branches into timelines much faster.','Its rules mirror ours almost exactly, with tiny differences in its numbers.','Its rules mirror ours, but its two times run at different speeds.','Its rules mirror ours, but its point, line and plane are built a little differently.','Its rules mirror ours, but its universes are all small and cramped.','Its rules mirror ours, but its membranes ripple far more slowly.'];
+// many whole stacks in shells around ours, plus countless faint ones further out
+const MV_RINGS=[[8,210,30],[22,290,27],[44,375,23]];const mvs=[];const mvSphere=new THREE.SphereGeometry(1,20,14),mvCore=new THREE.SphereGeometry(1.2,10,8),mvCoreMat=new THREE.MeshBasicMaterial({color:0xffffff});
+let mvIdx=0;MV_RINGS.forEach(([n,R,r])=>{for(let j=0;j<n;j++){const i=mvIdx++;const g=new THREE.Group();g.position.copy(fib(n,j).multiplyScalar(R));G[13].add(g);
+  const hue=(i*0.137+0.05)%1;const bub=new THREE.Mesh(mvSphere,new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(hue,0.6,0.6),transparent:true,opacity:0.07,depthWrite:false}));bub.scale.setScalar(r);g.add(bub);
+  const pos=[],col=[],c=new THREE.Color();for(let k=1;k<=6;k++){const rr=k*r*0.15,e=new THREE.Euler(k*0.7+i,k*1.1,0);c.setHSL((hue+k*0.08)%1,0.8,0.65);
+    for(let q=0;q<48;q++){const a1=q/48*Math.PI*2,a2=(q+1)/48*Math.PI*2;[a1,a2].forEach(a=>{const v=new THREE.Vector3(Math.cos(a)*rr,0,Math.sin(a)*rr).applyEuler(e);pos.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b);});}}
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.8})));
+  g.add(new THREE.Mesh(mvCore,mvCoreMat));mvs.push(g);
+  addTap(bub,()=>(enterMV(i),null),()=>level>=13);}});
+{const n=2500,p=new Float32Array(n*3),c=new Float32Array(n*3),cc=new THREE.Color();for(let i=0;i<n;i++){const v=fib(n,i).multiplyScalar(440+Math.pow(rnd(),0.7)*700);p.set([v.x,v.y,v.z],i*3);cc.setHSL(rnd(),0.6,0.7);c.set([cc.r,cc.g,cc.b],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ G[13].add(new THREE.Points(g,new THREE.PointsMaterial({size:5,vertexColors:true,transparent:true,opacity:0.7,depthWrite:false})));}
+// fly into another set of dimensions: it opens up as a full stack of its own
+let insideMV=-1,zoom=null,mvDepth=0,mvVisits=0;const tintSaved=new Map();
+function applyTint(shift){root.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(!m.color||m===figMat)return;if(!tintSaved.has(m))tintSaved.set(m,m.color.getHex());m.color.setHex(tintSaved.get(m));if(shift)m.color.offsetHSL(shift,0.05,0);});});
+  lines5.material.color&&tintSaved.set(lines5.material,COL[5]);}
+function enterMV(i){if(zoom)return;popEl.hidden=true;controls.autoRotate=false;camAnim=false;
+  const t=mvs[i].getWorldPosition(new THREE.Vector3()),from=camera.position.clone();zoom={i,t:0,from,to:t.clone().add(from.clone().sub(t).normalize().multiplyScalar(30)),target:t,ft:controls.target.clone()};}
+function zoomUpdate(dt){if(!zoom)return;zoom.t+=dt;const e=easeIO(Math.min(1,zoom.t/1.4));camera.position.lerpVectors(zoom.from,zoom.to,e);controls.target.lerpVectors(zoom.ft,zoom.target,e);
+  if(zoom.t>1.1)$('fade').style.opacity=1;
+  if(zoom.t>1.7&&zoom.uni){const o=zoom.uni;zoom=null;enteredUni(o);return;}
+  if(zoom.t>1.7){const i=zoom.i;zoom=null;insideMV=i;mvDepth++;applyTint(((i+1)*0.11+mvDepth*0.07)%1);setLevel(13,true);controls.target.set(0,0,0);
+    mvVisits++;$('mvHead').textContent='Infinity Multiverse, level '+mvDepth+'. Universes visited: '+mvVisits+'.';$('mvText').textContent=' '+MV_TEXT[i%MV_TEXT.length]+' It has all its own dimensions, from the point to its own Infinity Multiverse. Press minus to walk in, or tap one of its bubbles to go deeper.';$('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce&&!ctrl;$('spin').textContent=controls.autoRotate?'Pause spin':'Resume spin';}}
+// fly into one of the 8th dimension's universes and see its own branching histories
+function enterUni(o){if(zoom)return;popEl.hidden=true;controls.autoRotate=false;camAnim=false;
+  const t=o.u.getWorldPosition(new THREE.Vector3()),from=camera.position.clone();zoom={uni:o,t:0,from,to:t.clone().add(from.clone().sub(t).normalize().multiplyScalar(14)),target:t,ft:controls.target.clone()};}
+function enteredUni(o){insideMV=99;mvVisits++;const hsl={};o.col.getHSL(hsl);applyTint((hsl.h+0.5)%1);setLevel(6,true);controls.target.set(0,0,0);
+  $('mvHead').textContent='Inside another universe. Universes visited: '+mvVisits+'.';
+  $('mvText').textContent=' '+o.rules+' These are its own branching histories, every way its story could go. Press plus to step back out through the dimensions, or Back to ours to return home.';
+  $('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce;$('spin').textContent=controls.autoRotate?'Pause spin':'Resume spin';}
+addXTag('tap a universe to go inside its histories','#c6ff4a',()=>liveUnis[2].u.position.clone().add(new THREE.Vector3(0,liveUnis[2].r+3,0)),()=>level===8);
+addXTag('our whole stack: one bubble','#9ef0ff',()=>new THREE.Vector3(0,142,0),()=>level>=13&&insideMV<0);
+addXTag('this stack: one bubble','#9ef0ff',()=>new THREE.Vector3(0,142,0),()=>level>=13&&insideMV>=0);
+addXTag('tap a bubble to fly inside','#9ef0ff',()=>mvs[0].position.clone().add(new THREE.Vector3(0,27,0)),()=>level===13);
+
+// --- the stick figure: can only do what the dimensions on screen allow ---
+const figMat=new THREE.MeshBasicMaterial({color:0xffffff});
+function makeFig(){const g=new THREE.Group();
+  const limb=(x1,y1,x2,y2)=>{const a=new THREE.Vector3(x1,y1,0),b=new THREE.Vector3(x2,y2,0),len=a.distanceTo(b);const m=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,len,6),figMat);m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());g.add(m);};
+  const head=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.06,8,20),figMat);head.position.y=1.55;g.add(head);
+  limb(0,1.33,0,0.7);limb(0,1.2,-0.42,0.82);limb(0,1.2,0.42,0.82);limb(0,0.7,-0.3,0);limb(0,0.7,0.3,0);return g;}
+const fig=makeFig();root.add(fig);
+const figHit=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),hitMat);figHit.position.y=0.9;fig.add(figHit);
+const figClocks=[clockFace(0.3,0xffe28a),clockFace(0.3,0xffe28a)];figClocks[0].position.set(-0.4,2.25,0);figClocks[1].position.set(0.4,2.25,0);figClocks.forEach(c=>fig.add(c));
+const copies=[];for(let i=0;i<60;i++){const c=makeFig();c.visible=false;root.add(c);copies.push(c);}
+const FIG_LINES=['0: stuck in place, just glowing. There is nowhere to go.','1: slides forward and back along the line. It never passes the pink object.','2: lies flat in the plane and wanders around on it.','3: stands up and floats anywhere in the box, like the gold ball.','4: rides the pink time loop through time.','5: at every split it becomes copies, one heading down each new branch.','6: hops to one single point on any branch, past or future, without splitting. Tap a branch bubble to send it there.','7: it can see the other universes but cannot go inside them.','8: branches into copies inside any universe, not just ours.','9: shoots like a shooting star between universes, taking on the colour of where it lands, and follows that universe’s laws.','10: it is everywhere at once.','11: stuck on our brane, while gravity loops float off.','12: carries two clocks, one for each direction of time.','13: its whole set of dimensions is just one bubble among many.'];
+addTap(figHit,()=>null&&({t:'Stick figure',c:'#'+figMat.color.getHexString(),k:'Follows the rules',d:'It can only do what the dimensions on screen allow, and each new dimension unlocks one more thing. Press Find the stick figure to spot it, and press and drag it to steer it yourself.',x:FIG_LINES.slice(0,level+1).reverse()}));
+const polyAt=(path,f,out)=>{if(!path._L){path._L=[0];for(let i=1;i<path.length;i++)path._L.push(path._L[i-1]+path[i].distanceTo(path[i-1]));}
+  const L=path._L,tot=L[L.length-1]*Math.min(1,Math.max(0,f));let i=1;while(i<L.length-1&&L[i]<tot)i++;const seg=L[i]-L[i-1]||1;return out.copy(path[i-1]).lerp(path[i],(tot-L[i-1])/seg);};
+const fv=new THREE.Vector3();let figHop={a:new THREE.Vector3(),b:minis[3].p,m:null,u:0,wait:0};
+const ghostG=new THREE.BufferGeometry();const ghost=new THREE.Line(ghostG,new THREE.LineDashedMaterial({color:0xffffff,dashSize:1,gapSize:0.8,transparent:true,opacity:0}));root.add(ghost);
+const liveUnis=unis.filter(o=>o.type!=='dark');let star={a:liveUnis[0],b:liveUnis[5],u:0,wait:0,m:null};
+const TRN=400,trailPos=new Float32Array(TRN*3),trailCol=new Float32Array(TRN*3);let trailK=0;
+const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPos,3));trailGeo.setAttribute('color',new THREE.BufferAttribute(trailCol,3));
+const starTrail=new THREE.Points(trailGeo,new THREE.PointsMaterial({size:1.6,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));root.add(starTrail);
+// --- user control of the stick figure, limited to what the current dimension allows ---
+let ctrl=false,cLv=-1,onLoop=false,loopPos=0,walk=null,cHop=null,cStar=null,cAt=null;const cp=new THREE.Vector3();
+const held={x:0,z:0,y:0,t:0};const camR=new THREE.Vector3(),camF=new THREE.Vector3(),mv=new THREE.Vector3();
+const polyAtDist=(path,d,out)=>{if(!path._L)polyAt(path,0,out);const tot=path._L[path._L.length-1];return polyAt(path,Math.min(d,tot)/tot,out);};
+function ctrlReset(lv){cLv=lv;onLoop=false;walk=null;cHop=null;cStar=null;
+  if(lv===1)cp.set(-2,0.1,0);else if(lv===2)cp.set(0,0.06,-2.5);else if(lv===3||lv===4)cp.set(-2,1,-2);
+  else if(lv>=5&&lv<=7)cp.set(0,H+0.3,0);else if(lv===8||lv===9){cAt=liveUnis[0];cp.copy(cAt.u.position).y+=cAt.r;}else if(lv>=11)cp.set(110.2,-1.2,0);}
+const PAD_HINT=['A point has no direction at all, so the figure cannot move.','It follows your mouse, but only left and right along the line. It can’t pass the pink object.','It follows your mouse anywhere on the plane, but never up or down.','It follows your mouse anywhere in the box. Rise and Sink work too.','It follows your mouse in space, or use the time buttons to ride the time loop forward and back.','Tap a branch bubble. The figure walks there and splits into copies at every fork.','Tap any branch bubble to hop there: one single point, past or future, with no split.','Tap any branch bubble to hop there. It can see the other universes, but it can’t go inside them.','Tap a universe and the figure branches into copies along its timelines.','Tap a universe to shoot across to it like a shooting star.','It is everywhere at once here, so there is nowhere separate to move to.','It follows your mouse around our brane, but it can never leave the brane.','It follows your mouse around our brane, but it can never leave the brane.','It follows your mouse around our brane, but it can never leave the brane.'];
+function padRefresh(){const lv=level;$('padHint').textContent=PAD_HINT[lv];
+  const lr=[1,2,3,4,11,12,13].includes(lv),fb=[2,3,4,11,12,13].includes(lv);
+  $('padGrid').hidden=!lr;$('padGrid').querySelectorAll('[data-k=z]').forEach(b=>b.style.visibility=fb?'':'hidden');
+  $('padUD').hidden=!(lv===3||lv===4);$('padT').hidden=lv!==4;}
+function ctrlUpdate(dt,lv,sc,useCopies){
+  if(lv===0||lv===10)return false;
+  if(cLv!==lv)ctrlReset(lv);
+  camR.setFromMatrixColumn(camera.matrixWorld,0);camR.y=0;camR.normalize();camera.getWorldDirection(camF);camF.y=0;camF.normalize();
+  mv.set(0,0,0).addScaledVector(camR,held.x).addScaledVector(camF,held.z);
+  const sp=dt*(lv>=11?9:3);
+  if(lv===1){cp.x+=held.x*(Math.sign(camR.x)||1)*sp;cp.x=Math.max(-L/2+0.4,Math.min(dot.position.x-0.6,cp.x));fig.position.copy(cp);}
+  else if(lv===2){cp.x+=mv.x*sp;cp.z+=mv.z*sp;const m=(S-1)/2-0.5;cp.x=Math.max(-m,Math.min(m,cp.x));cp.z=Math.max(-m,Math.min(m,cp.z));fig.position.copy(cp);
+    if(mv.lengthSq())dragDir=Math.atan2(-mv.z,mv.x)-Math.PI/2;fig.quaternion.setFromEuler(new THREE.Euler(-Math.PI/2,0,dragDir));}
+  else if(lv===3||lv===4){
+    if(lv===4&&held.t){if(!onLoop){onLoop=true;loopPos=(loopU+0.5)%1;}loopPos=(loopPos+held.t*dt*0.07+1)%1;}
+    if(mv.lengthSq()||held.y){if(onLoop){cp.copy(loopCurve.getPointAt(loopPos));onLoop=false;}cp.addScaledVector(mv,sp);cp.y+=held.y*sp;}
+    const m=H-0.6;cp.x=Math.max(-m,Math.min(m,cp.x));cp.z=Math.max(-m,Math.min(m,cp.z));cp.y=Math.max(-H+0.1,Math.min(H-1.9*sc,cp.y));
+    fig.position.copy(onLoop?loopCurve.getPointAt(loopPos):cp);}
+  else if(lv===5||lv===8){if(walk){walk.d+=dt*(lv===8?4:7);useCopies(walk.paths.length,(c,i)=>polyAtDist(walk.paths[i],walk.d,c.position));}else fig.position.copy(cp);}
+  else if(lv===6||lv===7){if(cHop){cHop.u+=dt*0.5;bez(cHop.a,cHop.m,cHop.b,Math.min(1,cHop.u),fig.position);ghost.material.opacity=0.8;if(cHop.u>=1){cp.copy(cHop.b);cHop=null;}}
+    else{fig.position.copy(cp);ghost.material.opacity=Math.max(0,ghost.material.opacity-dt*0.5);}}
+  else if(lv===9){if(cStar){cStar.u+=dt*0.45;bez(cStar.a.u.position,cStar.m,cStar.b.u.position,Math.min(1,cStar.u),fig.position);
+      trailPos.set([fig.position.x,fig.position.y,fig.position.z],trailK*3);trailCol.set([cStar.b.col.r,cStar.b.col.g,cStar.b.col.b],trailK*3);trailK=(trailK+1)%TRN;figMat.color.lerp(cStar.b.col,dt*2);
+      if(cStar.u>=1){cAt=cStar.b;cStar=null;cAtT=0;}}
+    else{cAtT+=dt;fig.position.copy(cAt.u.position);const t=cAtT;
+      if(cAt.type==='weak')fig.position.y+=cAt.r+Math.min(t,4)*1.6;else if(cAt.type==='strong')fig.position.y+=cAt.r+Math.abs(Math.sin(t*9))*1.2*Math.exp(-t*2);else fig.position.y+=cAt.r+0.6*Math.sin(t*2);}
+    for(let i=0;i<trailCol.length;i++)trailCol[i]*=0.996;trailGeo.attributes.position.needsUpdate=true;trailGeo.attributes.color.needsUpdate=true;}
+  else{cp.z+=held.x*(Math.sign(camR.z)||1)*sp;cp.y+=held.z*sp;cp.y=Math.max(-11,Math.min(11,cp.y));cp.z=Math.max(-11,Math.min(11,cp.z));cp.x=110.2;fig.position.copy(cp);}
+  return true;}
+let cAtT=0;
+function ctrlTapMini(m){if(level===5){const P=m.path;walk={paths:[P,...paths5.filter(Q=>Q!==P&&Q[1].equals(P[1]))],d:0};}
+  else{const a=fig.position.clone();cHop={a,b:m.p.clone(),m:arcMid(a,m.p,SHELL[6]-4),u:0};ghostG.setFromPoints(new THREE.QuadraticBezierCurve3(cHop.a,cHop.m,cHop.b).getPoints(40));ghost.computeLineDistances();}}
+function ctrlTapUni(o){if(level===8){walk={paths:o.paths,d:0};}else if(o!==cAt){cStar={a:cAt,b:o,u:0,m:arcMid(cAt.u.position,o.u.position,SHELL[9]-4)};}}
+// drag the stick figure with the mouse or a finger, but only the ways this dimension allows
+const dragRay=new THREE.Raycaster(),dNdc=new THREE.Vector2(),dPlane=new THREE.Plane(),dHit=new THREE.Vector3();let dragging=false,dragPrev=null;
+const DRAGGABLE=[];
+function setDragPlane(){const lv=level;if(lv===1||lv===2)dPlane.set(new THREE.Vector3(0,1,0),-cp.y);else if(lv>=11)dPlane.set(new THREE.Vector3(1,0,0),-110.2);
+  else{const n=new THREE.Vector3();camera.getWorldDirection(n);dPlane.setFromNormalAndCoplanarPoint(n.negate(),cp);}}
+function setDragRay(e){const r=renderer.domElement.getBoundingClientRect();dNdc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);dragRay.setFromCamera(dNdc,camera);}
+function figUnderPointer(e){setDragRay(e);return dragRay.intersectObject(figHit,false).length>0&&fig.visible;}
+stage.addEventListener('pointerdown',e=>{if(!DRAGGABLE.includes(level)||shrinkT>=0||zoom)return;if(!figUnderPointer(e))return;
+  if(!ctrl)setCtrl(true);if(cLv!==level)ctrlReset(level);onLoop=false;cp.copy(fig.position);
+  setDragPlane();
+  dragging=true;dragPrev=null;controls.enabled=false;stage.style.cursor='grabbing';e.stopPropagation();},true);
+addEventListener('pointermove',e=>{
+  if(!dragging){if(!(ctrl&&e.buttons===0&&DRAGGABLE.includes(level)&&e.target===renderer.domElement&&!zoom)){if(DRAGGABLE.includes(level)&&e.target===renderer.domElement)stage.style.cursor=figUnderPointer(e)?'grab':'';return;}
+    if(cLv!==level)ctrlReset(level);onLoop=false;setDragPlane();stage.style.cursor='crosshair';}
+  setDragRay(e);if(!dragRay.ray.intersectPlane(dPlane,dHit))return;const lv=level;
+  if(lv===1){cp.x=dHit.x;}
+  else if(lv===2){if(dragPrev)dragDir=Math.atan2(-(dHit.z-dragPrev.z),dHit.x-dragPrev.x)-Math.PI/2;cp.x=dHit.x;cp.z=dHit.z;}
+  else if(lv===3||lv===4){cp.set(dHit.x,dHit.y-0.9*fig.scale.x,dHit.z);}
+  else{cp.y=dHit.y-0.9*fig.scale.x;cp.z=dHit.z;}
+  dragPrev=dHit.clone();});
+addEventListener('pointerup',()=>{if(dragging){dragging=false;controls.enabled=true;stage.style.cursor='';}});
+let dragDir=0;
+function setCtrl(on){ctrl=on;$('pad').hidden=!on;$('figBtn').hidden=on;findT=0;held.x=held.z=held.y=held.t=0;cLv=-1;
+  if(on){ctrl._spin=controls.autoRotate;controls.autoRotate=false;padRefresh();}else{controls.autoRotate=!!ctrl._spin&&!reduce;}
+  $('spin').textContent=controls.autoRotate?'Pause spin':'Resume spin';}
+function figUpdate(dt){if(level<5||level>7){fig.visible=false;copies.forEach(c=>c.visible=false);starTrail.visible=false;ghost.visible=false;return;}
+  const lv=level,sc=lv<=4?Math.max(0.3,RAD[lv]*0.05):RAD[lv]*0.03;copies.forEach(c=>c.visible=false);fig.visible=true;fig.scale.setScalar(sc);
+  fig.quaternion.copy(camera.quaternion);figClocks.forEach(c=>c.visible=lv>=12);starTrail.visible=lv===9;ghost.visible=lv===6||lv===7;
+  const useCopies=(n,fn)=>{fig.visible=false;for(let i=0;i<n&&i<copies.length;i++){const c=copies[i];c.visible=true;c.scale.setScalar(sc);c.quaternion.copy(camera.quaternion);fn(c,i);}};
+  if(ctrl&&ctrlUpdate(dt,lv,sc,useCopies)){}
+  else if(lv===0){fig.position.set(0,0.12,0);fig.scale.setScalar(sc*(1+0.08*Math.sin(tt*4)));}
+  else if(lv===1){fig.position.set(-0.7-(Math.sin(tt*0.6)+1)/2*(L/2-1.5),0.1,0);}
+  else if(lv===2){const x=Math.sin(tt*0.45)*3.6,z=-2.4+Math.cos(tt*0.38)*1.8;fig.position.set(x,0.06,z);fig.quaternion.setFromEuler(new THREE.Euler(-Math.PI/2,0,tt*0.4));}
+  else if(lv===3||(lv===4&&!loopG.visible)){ballAt(tt*0.8+5,fv);fig.position.set(-fv.z*0.9,fv.y*0.8-0.4,fv.x*0.9);}
+  else if(lv===4){fig.position.copy(loopCurve.getPointAt((loopU+0.5)%1));}
+  else if(lv===5){const f=(tt%7)/6;useCopies(paths5.length,(c,i)=>polyAt(paths5[i],f,c.position));}
+  else if(lv===6||lv===7){const h=figHop;
+    if(hopTarget&&hopTarget!==h.b){h.a=fig.position.clone();h.b=hopTarget;h.m=null;h.u=0;h.wait=0;hopTarget=null;}
+    if(h.wait>0){h.wait-=dt;fig.position.copy(h.b);ghost.material.opacity=Math.max(0,h.wait/1.6)*0.8;}
+    else{if(!h.m){h.m=arcMid(h.a,h.b,SHELL[6]-4);ghostG.setFromPoints(new THREE.QuadraticBezierCurve3(h.a,h.m,h.b).getPoints(40));ghost.computeLineDistances();ghost.material.opacity=0.8;}
+      h.u+=dt*0.5;bez(h.a,h.m,h.b,Math.min(1,h.u),fig.position);
+      if(h.u>=1){h.wait=1.6;h.a=h.b.clone();let n;do{n=minis[Math.floor(Math.random()*minis.length)].p;}while(n.equals(h.a));h.b=n;h.m=null;h.u=0;}}}
+  else if(lv===8){const o=liveUnis[Math.floor(tt/7)%liveUnis.length],f=(tt%7)/6;useCopies(o.paths.length,(c,i)=>polyAt(o.paths[i],f,c.position));}
+  else if(lv===9){const s=star;
+    if(s.wait>0){s.wait-=dt;const t=1.8-s.wait;fig.position.copy(s.b.u.position);
+      if(s.b.type==='weak')fig.position.y+=s.b.r+t*1.6;else if(s.b.type==='strong')fig.position.y+=s.b.r+Math.abs(Math.sin(t*9))*1.2*Math.exp(-t*2);else fig.position.y+=s.b.r+0.6*Math.sin(t*2);
+      if(s.wait<=0){s.a=s.b;let n;do{n=liveUnis[Math.floor(Math.random()*liveUnis.length)];}while(n===s.a);s.b=n;s.m=null;s.u=0;}}
+    else{if(!s.m)s.m=arcMid(s.a.u.position,s.b.u.position,SHELL[9]-4);s.u+=dt*0.45;bez(s.a.u.position,s.m,s.b.u.position,Math.min(1,s.u),fig.position);
+      trailPos.set([fig.position.x,fig.position.y,fig.position.z],trailK*3);trailCol.set([s.b.col.r,s.b.col.g,s.b.col.b],trailK*3);trailK=(trailK+1)%TRN;
+      if(s.u>=1)s.wait=1.8;}
+    for(let i=0;i<trailCol.length;i++)trailCol[i]*=0.996;trailGeo.attributes.position.needsUpdate=true;trailGeo.attributes.color.needsUpdate=true;
+    figMat.color.lerp(star.b.col,dt*2);}
+  else if(lv===10){useCopies(60,(c,i)=>{c.position.copy(fib(60,i).multiplyScalar(80+8*Math.sin(tt*0.5+i)));c.scale.setScalar(sc*0.6);});}
+  else{fig.position.set(110.2,-1.2,0);}
+  if(lv!==9)figMat.color.lerp(figBase,Math.min(1,dt*3));
+  if(lv>=12){tickMini(figClocks[0],dt*1.2);tickMini(figClocks[1],dt*0.7);}
+}
+const figBase=new THREE.Color(0xffffff);
+function tickMini(c,da){const u=c.userData;u.a+=da;u.mn.rotation.z=-u.a;u.hr.rotation.z=-u.a/12;}
+
+// --- final summary card when the 12th is reached ---
+const CARD_SUMMARY={t:'The whole journey',c:'#ffe28a',k:'Summary',d:'From a single point to twelve dimensions, each one wrapping the one before it.',x:['0: a single point, with nowhere to go.','1: a line, forward and back.','2: a plane, where you can go around things.','3: space, our world, where you can go over and under.','4: the tesseract, or time, where gravity curves spacetime.','5: every branch our history could take.','6: seeing every branch and hopping between them.','7: other universes with their own laws.','8: every history of every universe.','9: jumping between any of them.','10: everything gathered into one point.','11: membranes floating in a bigger space.','12: a second direction of time.','Beyond that: your own Infinity Multiverse, other whole sets of dimensions, bubbles within bubbles that never stop.']};
+
+function extrasUpdate(dt){
+  zoomUpdate(dt);
+  const lv=level;
+  if(G[3].visible){const fx=t=>Math.sin(t*0.53)*3.8+Math.sin(t*1.3)*0.8,fz=t=>2.6+Math.cos(t*0.71)*2.2;
+    fish3.position.set(fx(tt),0.7+Math.sin(tt*0.9)*0.5,fz(tt));fish3.rotation.y=-Math.atan2(fz(tt+0.05)-fz(tt),fx(tt+0.05)-fx(tt));
+    bh3.userData.disc.rotation.z+=dt*0.8;}
+  if(G[3].visible)rubUpdate();
+  if(lv>=5&&lv<=6){const n=Math.min(300,(tt*1.5)%320);counterEl.hidden=false;counterEl.textContent='Branches shown: '+minis.length+'. Real number: about 10^'+Math.floor(n)+' and still splitting';}else counterEl.hidden=true;
+  if(flash6>0){flash6-=dt;lines5.material.color.setHex(COL[5]).lerp(new THREE.Color(0xffffff),Math.max(0,flash6/1.6));}
+  if(G[6].visible)hop6Update(dt);
+  if(G[7].visible){unis.forEach(o=>{o.u.position.set(o.p.x+Math.sin(tt*0.2+o.ph)*1.5,o.p.y+Math.cos(tt*0.17+o.ph)*1.5,o.p.z+Math.sin(tt*0.13+o.ph)*1.5);
+      if(o.born){const cy=(tt+o.ph*3)%24,s=cy<5?easeIO(cy/5):cy>22?1-(cy-22)/2:1;o.u.scale.setScalar(Math.max(0.01,s));
+        if(!o.flash){o.flash=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));G[7].add(o.flash);}
+        const f=cy<1.4?cy/1.4:1;o.flash.visible=f<1;o.flash.position.copy(o.u.position);o.flash.scale.setScalar(o.r*(0.5+f*4));o.flash.material.opacity=(1-f)*0.95;}});bh7.userData.disc.rotation.z+=dt;}
+  if(G[10].visible){calabi.rotation.y+=dt*0.3;calabi.rotation.x+=dt*0.1;smallCal.forEach((m,i)=>{m.rotation.y+=dt*0.4;m.rotation.z+=dt*0.2;});}
+  if(G[11].visible){const c=(tt%8)/8,d=c<0.85?7*(1-c/0.85):0;braneA.position.set(-109-d,0,0);braneB.position.set(-109+d,0,0);
+    const f=c>=0.85?(c-0.85)/0.15:0;bang11.material.opacity=f>0?1-f:0;bang11.scale.setScalar(1+f*12);
+    const k=(tt%5)/5;closedStr.position.set(0.6+k*16,4,0);closedStr.material.opacity=1-k;}
+  if(G[13].visible)mvs.forEach((g,i)=>{g.rotation.y+=dt*0.1*(i%2?1:-1);});
+  if(shrinkT>=0){shrinkT+=dt;const t=shrinkT;let s=1;if(t<2)s=1-easeIO(t/2)*0.997;else if(t<4.5)s=0.003;else if(t<6.5)s=0.003+easeIO((t-4.5)/2)*0.997;else{shrinkT=-1;s=1;}
+    root.scale.setScalar(s);glowPt.material.opacity=s<0.5?Math.min(1,(1-s)*1.2):0;glowPt.scale.setScalar(2+(1-s)*RAD[level]*0.05*(1+0.2*Math.sin(tt*6)));tagBox.style.visibility=shrinkT>=0?'hidden':'';}
+  figUpdate(dt);
+}
+
+const pv=new THREE.Vector3();
+function placeTags(){const w=stage.clientWidth,h=stage.clientHeight;
+  xtags.forEach(t=>{const on=t.when();t.el.hidden=!on;if(on){pv.copy(t.pos()).project(camera);t.el.hidden=pv.z>1;t.el.style.left=((pv.x+1)/2*w)+'px';t.el.style.top=((1-pv.y)/2*h)+'px';}});
+  for(let k=0;k<=NL;k++){const el=tagEls[k];const show=k<=level&&k>=level-2;
+    if(!show){el.hidden=true;continue;}pv.copy(tagPos[k]()).project(camera);el.hidden=pv.z>1;el.style.left=((pv.x+1)/2*w)+'px';el.style.top=((1-pv.y)/2*h)+'px';}
+  const lv=level>=4&&level<=6&&loopG.visible;loopTag.hidden=!lv;
+  if(lv){pv.copy(loopStart.position).project(camera);loopTag.style.left=((pv.x+1)/2*w)+'px';loopTag.style.top=((1-pv.y)/2*h+22)+'px';}
+  const cl=level>=3&&level<=4;nearTag.hidden=farTag.hidden=!cl;
+  axTags.forEach(t=>{t.el.hidden=!cl;if(cl){pv.copy(t.p).project(camera);t.el.style.left=((pv.x+1)/2*w)+'px';t.el.style.top=((1-pv.y)/2*h)+'px';}});
+  if(cl){nearTag.textContent='clock near ball: ×'+timeRate.toFixed(2);
+    pv.copy(ball.position).y-=BR*ball.scale.x+0.5;pv.project(camera);nearTag.style.left=((pv.x+1)/2*w)+'px';nearTag.style.top=((1-pv.y)/2*h+14)+'px';
+    pv.copy(farClock.position).y+=1.3;pv.project(camera);farTag.style.left=((pv.x+1)/2*w)+'px';farTag.style.top=((1-pv.y)/2*h)+'px';}
+  hereEl.hidden=level<3;
+  if(level>=3){pv.set(0,H,0).project(camera);hereEl.style.left=((pv.x+1)/2*w)+'px';hereEl.style.top=((1-pv.y)/2*h)+'px';}}
+
+// tap a shell to see what it is
+const KIND=k=>k<=4?'Real geometry':k<=10?'A way of imagining it':k<=12?'Unproven physics':'Your own theory';
+const THR=[0.7,0.9,6,9.5,15.5,...SHELL.slice(5)];
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let downAt=null;
+const popEl=document.getElementById('pop');
+renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera);const d=ray.ray.distanceToPoint(new THREE.Vector3());
+  const deepVis=o=>{while(o){if(!o.visible)return false;o=o.parent;}return true;};
+  let best=null,bd=1e9;taps.forEach(t=>{if(!t.when()||!deepVis(t.o))return;const hs=ray.intersectObject(t.o,true);if(hs.length&&hs[0].distance<bd){bd=hs[0].distance;best=t;}});
+  if(best){const cd=best.card();if(cd)showCard(cd,e.clientX,e.clientY);else popEl.hidden=true;return;}
+  let pick=-1;
+  const hit=o=>ray.intersectObject(o,false).length>0;
+  if(hit(pointHit))pick=0;else if(level>=1&&hit(lineHit))pick=1;else if(level>=2&&hit(planeMesh))pick=2;else if(level>=3&&hit(boxHit))pick=3;
+  else for(let k=0;k<=level;k++)if(d<=THR[k]){pick=k;break;}
+  if(pick<0){popEl.hidden=true;return;}
+  showPop(pick,e.clientX,e.clientY);
+});
+function showCard(cd,x,y){
+  popEl.style.setProperty('--c',cd.c);
+  document.getElementById('popT').textContent=cd.t;document.getElementById('popK').textContent=cd.k;document.getElementById('popD').textContent=cd.d;
+  const pl=document.getElementById('popL');pl.innerHTML='';(cd.x||[]).filter(f=>typeof f==='string'||level>=f.min).map(f=>typeof f==='string'?f:f.t).forEach(t=>{const li=document.createElement('li');li.textContent=t;pl.appendChild(li);});
+  popEl.hidden=false;popEl.scrollTop=0;
+  popEl.style.left=Math.max(10,Math.min(x+12,innerWidth-popEl.offsetWidth-10))+'px';popEl.style.top=Math.max(10,Math.min(y+12,innerHeight-popEl.offsetHeight-10))+'px';
+}
+function showPop(k,x,y){const dm=DIMS[k];showCard({t:dimLabel(k),c:dm.c,k:KIND(k),d:dm.d,x:dm.x},x,y);}
+tagEls.forEach((el,k)=>{if(el)el.addEventListener('click',ev=>{ev.stopPropagation();showPop(k,ev.clientX,ev.clientY);});});
+popEl.addEventListener('click',()=>{popEl.hidden=true;});
+
+// level control
+const $=id=>document.getElementById(id);
+const list=$('list');
+list.innerHTML=DIMS.map((d,i)=>`<li data-k="${i}" style="--c:${d.c}"><span class="n">${lvNum(i)}</span><span class="t">${dimLabel(i)}</span><span class="d">${d.d}</span></li>`).join('');
+let level=12,camGoal=0,camAnim=false,buildTimer=null;
+const narrow=()=>stage.clientWidth<600;
+function setLevel(k,instant){
+  const prev=level;level=Math.max(0,Math.min(NL,k));$('lvN').textContent=lvNum(level);$('mN').textContent=lvNum(level);
+  for(let i=0;i<=NL;i++)G[i].visible=i<=level;
+  disc.visible=level<3;ball.material.opacity=level>=4?0.3:1;ball.material.depthWrite=level<4;ballInner.visible=level>=4;
+  bones.visible=level>=4;fishMat.opacity=level>=4?0.28:1;fishMat.depthWrite=level<4;$('pointB').hidden=level<10;if(level<5)hlPath.visible=false;
+  if(!instant&&prev<6&&level>=6)flash6=1.6;
+  if(typeof padRefresh==='function'&&ctrl)padRefresh();
+  if(!instant&&prev<12&&level===12)setTimeout(()=>{if(level===12)showCard(CARD_SUMMARY,innerWidth/2-170,80);},1200);
+  pt.visible=level===0;spot.visible=level>=1;$('mmassBox').hidden=level<3;
+  [...list.children].forEach(li=>{const n=+li.dataset.k;li.classList.toggle('off',n>level);li.classList.toggle('cur',n===level);});
+  controls.target.set(0,0,0);
+  camGoal=RAD[level]*2.6*(narrow()?1.5:1);
+  scene.fog.near=camGoal*1.1;scene.fog.far=camGoal*2.6+200;
+  if(instant){camera.position.copy(new THREE.Vector3(0.5,0.38,0.78).normalize().multiplyScalar(camGoal));camAnim=false;}else camAnim=true;
+}
+const stopBuild=()=>{clearInterval(buildTimer);buildTimer=null;$('build').textContent='Build it up from a point';$('build').classList.remove('on');};
+$('minus').onclick=()=>{stopBuild();setLevel(level-1)};
+$('plus').onclick=()=>{stopBuild();setLevel(level+1)};
+$('mminus').onclick=$('minus').onclick;$('mplus').onclick=$('plus').onclick;
+const collapse=on=>{document.body.classList.toggle('collapsed',on);resize();};
+$('hide').onclick=()=>collapse(true);$('show').onclick=()=>collapse(false);
+list.onclick=e=>{const li=e.target.closest('li');if(li){stopBuild();setLevel(+li.dataset.k);}};
+$('build').onclick=e=>{if(buildTimer){stopBuild();return;}setLevel(0);e.target.textContent='Stop building';e.target.classList.add('on');
+  buildTimer=setInterval(()=>{if(level>=NL){stopBuild();return;}setLevel(level+1);},2600);};
+$('rot4').onclick=e=>{rot4=!rot4;e.target.textContent=rot4?'Stop 4D turn':'Rotate in 4D';e.target.classList.toggle('on',rot4);};
+$('unfoldB').onclick=e=>{unfTarget=unfTarget?0:1;if(unfTarget&&level<4)setLevel(4);e.target.textContent=unfTarget?'Fold tesseract':'Unfold tesseract';e.target.classList.toggle('on',!!unfTarget);};
+
+// Flatland demo: the ball drops straight through the plane
+let flatT=-1;const flatEl=$('flat'),flatC=$('flatC'),flatTxt=$('flatTxt');
+function startFlat(){if(level<3)setLevel(3);flatT=0;flatEl.hidden=false;$('flatB').classList.add('on');}
+$('flatB').onclick=()=>{if(flatT>=0){flatT=-1;flatEl.hidden=true;$('flatB').classList.remove('on');}else startFlat();};
+
+// guided tour
+const TOUR=['Start with a single point. It has a position but no size, and no direction to move in at all.',
+ 'Stretch the point out and you get a line. An object living here can only move forward and back. Its whole world is one direction.',
+ 'Add a second direction and the line becomes a flat plane. The flat object can swim anywhere, but it has no idea what up means.',
+ 'Stack planes on top of each other and you get space, our world. The gold ball can move in any direction, over, under and around.',
+ 'A fourth direction, at right angles to all three. We cannot point to it, so we draw its shadow: the tesseract, a cube made of eight cubes.',
+ 'Now picture time as the fourth dimension. The fifth holds every branch your timeline could take, every choice going both ways.',
+ 'In the sixth you see all of those branches at once, and you could jump from one to another.',
+ 'The seventh steps outside our universe. Each bubble is a universe that started differently, with its own laws of physics.',
+ 'In the eighth, every one of those universes grows its own branching histories.',
+ 'The ninth lets you jump between any history of any universe.',
+ 'The tenth holds every possibility of every universe, all at once. The popular picture ends here, and string theory also needs ten.',
+ 'M-theory adds an eleventh, where strings can stretch into vibrating sheets called membranes.',
+ 'F-theory reaches twelve, with a second direction of time. Like five through eleven, it is unproven.',
+ 'And beyond that, your own theory, the Infinity Multiverse: other complete sets of dimensions, each with its own rules that mirror ours. Our whole stack is just one bubble among many.'];
+let tourI=-1,tourPaused=false,tourVoice=false,tourStart=0,tourLen=0,tourLeft=0;
+const tourEl=$('tour');
+function say(t){try{if(!tourVoice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;speechSynthesis.speak(u);}catch(err){}}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(err){}}
+let panelWasOpen=false;
+function tourGo(i){
+  if(i<0)i=0;if(i>NL){endTour();return;}
+  if(tourI<0)panelWasOpen=!document.body.classList.contains('collapsed');
+  tourI=i;stopBuild();setLevel(i);collapse(true);
+  tourEl.hidden=false;tourEl.style.setProperty('--c',DIMS[i].c);
+  $('tourT').textContent=dimLabel(i);$('tourP').textContent=TOUR[i];
+  if(i===4&&!rot4)$('rot4').click();
+  if(i===5&&rot4)$('rot4').click();
+  tourLen=Math.max(7,TOUR[i].split(' ').length*0.42);tourLeft=tourLen;tourPaused=false;$('tPause').textContent='Pause';
+  say(TOUR[i]);
+}
+function endTour(){tourI=-1;tourEl.hidden=true;hush();if(panelWasOpen)collapse(false);}
+$('tourB').onclick=()=>tourGo(0);
+$('tNext').onclick=()=>tourGo(tourI+1);
+$('tPrev').onclick=()=>tourGo(tourI-1);
+$('tEnd').onclick=endTour;
+$('tPause').onclick=e=>{tourPaused=!tourPaused;e.target.textContent=tourPaused?'Resume':'Pause';
+  try{if(window.speechSynthesis){tourPaused?speechSynthesis.pause():speechSynthesis.resume();}}catch(err){}};
+
+
+$('mmass').oninput=e=>{$('mass').value=e.target.value;$('mass').oninput({target:$('mass')});};
+$('mass').oninput=e=>{mass=+e.target.value;$('mmass').value=mass;$('mmassV').textContent='time ×'+Math.sqrt(1-0.09*(mass-1)).toFixed(2);timeRate=Math.sqrt(1-0.09*(mass-1));ball.scale.setScalar(1+(mass-1)*0.07);
+  nearClock.scale.setScalar(1+(mass-1)*0.07);$('massV').textContent='time ×'+timeRate.toFixed(2);};
+let findT=0;const findRing=new THREE.Mesh(new THREE.RingGeometry(0.85,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,side:THREE.DoubleSide,depthTest:false}));findRing.renderOrder=9;findRing.visible=false;scene.add(findRing);
+const figWorld=()=>{const c=fig.visible?fig:copies.find(c=>c.visible)||fig;return c.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0.9*c.scale.x*root.scale.x,0));};
+$('figBtn').onclick=()=>{findT=4;popEl.hidden=true;const p=figWorld();pv.copy(p).project(camera);
+  if(Math.abs(pv.x)>0.85||Math.abs(pv.y)>0.85||pv.z>1){const d=camera.position.length(),dir=p.lengthSq()>0.01?p.clone().normalize():new THREE.Vector3(0.5,0.38,0.78).normalize();dir.y=Math.max(dir.y,0.3);camera.position.copy(dir.normalize().multiplyScalar(d));controls.update();}};
+function findUpdate(dt){const el=$('findTag');if(findT<=0){el.hidden=true;findRing.visible=false;return;}findT-=dt;const p=figWorld();
+  pv.copy(p).project(camera);el.hidden=pv.z>1;el.style.left=((pv.x+1)/2*stage.clientWidth)+'px';el.style.top=((1-pv.y)/2*stage.clientHeight-18)+'px';
+  findRing.visible=true;findRing.position.copy(p);findRing.quaternion.copy(camera.quaternion);const k=(4-findT)%1;findRing.scale.setScalar(fig.scale.x*(1.5+k*3));findRing.material.opacity=1-k;}
+$('padDone').onclick=()=>setCtrl(false);
+$('pad').querySelectorAll('button[data-k]').forEach(b=>{const k=b.dataset.k,v=+b.dataset.v;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=v;b.setPointerCapture&&b.setPointerCapture(e.pointerId);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{held[k]=0;}));});
+const KEYS={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['z',1],ArrowDown:['z',-1],a:['x',-1],d:['x',1],w:['z',1],s:['z',-1],r:['y',1],f:['y',-1],',':['t',-1],'.':['t',1]};
+addEventListener('keydown',e=>{if(!ctrl||e.target.tagName==='INPUT')return;const m=KEYS[e.key];if(m){held[m[0]]=m[1];e.preventDefault();}});
+addEventListener('keyup',e=>{const m=KEYS[e.key];if(m)held[m[0]]=0;});
+const CARD_HOW={t:'How to use',c:'#eef1ff',k:'Getting started',d:'Each dimension wraps around the one before it, from a single point out to the Infinity Multiverse.',x:['Press + and − (or Build it up from a point) to add or remove a dimension.','Drag to spin the view; scroll or pinch to zoom.','Tap anything (a shell, the line, the ball, the black hole, a universe) to read its card. Tap the card to close it.','Hide tucks the panel away; Show panel brings it back.','At the 8th, tap a universe to fly into its own histories. At the Infinity Multiverse, tap a bubble to fly into a whole new set of dimensions.','Take the tour walks you through every dimension. Home takes you back to the single point.']};
+const CARD_CRED={t:'Credits',c:'#9ef0ff',k:'Dimensions Inside Dimensions',d:'Created by Sypher27, built with Claude.',x:['The Infinity Multiverse is Sypher27’s own theory.','Dimensions 0 to 4 are real geometry. 5 to 10 follow a popular way of imagining extra dimensions as timelines. 11 and 12 come from string theory, M-theory and F-theory.','Facts about black holes, the Big Bang, gravity and time come from established physics. Nothing past the 4th dimension has been proven.']};
+const showCentered=c=>{showCard(c,0,0);popEl.style.left=Math.max(10,(innerWidth-popEl.offsetWidth)/2)+'px';popEl.style.top=Math.max(10,(innerHeight-popEl.offsetHeight)/2)+'px';};
+
+function goHome(){stopBuild();if(tourI>=0)endTour();if(insideMV!==-1){applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;}zoom=null;popEl.hidden=true;setLevel(0,true);controls.target.set(0,0,0);}
+$('homeB').onclick=goHome;$('home2').onclick=goHome;
+$('mvBack').onclick=()=>{$('fade').style.opacity=1;setTimeout(()=>{applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;setLevel(13,true);$('fade').style.opacity=0;},450);};
+$('pointB').onclick=()=>{if(shrinkT<0)shrinkT=0;};
+$('loopB').onclick=e=>{loopG.visible=!loopG.visible;e.target.classList.toggle('on',loopG.visible);};
+$('unroll').onclick=e=>{target=target?0:1;e.target.textContent=target?'Fold picture back':'Unroll picture';e.target.classList.toggle('on',!!target);};
+$('spin').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.target.textContent=controls.autoRotate?'Pause spin':'Resume spin';};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){controls.autoRotate=false;$('spin').textContent='Resume spin';}
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  if(w>=900&&!document.body.classList.contains('collapsed'))camera.setViewOffset(w,h,-190,0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();}
+if(stage.clientWidth<600)document.body.classList.add('collapsed');
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+setLevel(NL,true);
+
+let last=performance.now(),tt=0,first=true,j6u=0,j6k=0,j9u=0,j9k=0;
+const tmp=new THREE.Vector3();
+function loop(now){
+  const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;if(!reduce)tt+=dt;
+  dot.position.x=0.7+(Math.sin(tt*0.8)+1)/2*(L/2-1.2);halo.scale.setScalar(1+0.25*Math.sin(tt*5));
+  {const fx=t=>Math.sin(t*0.53)*3.8+Math.sin(t*1.3)*0.8,fz=t=>2.6+Math.cos(t*0.71)*2.2;
+   disc.position.set(fx(tt),0.04,fz(tt));disc.rotation.y=-Math.atan2(fz(tt+0.05)-fz(tt),fx(tt+0.05)-fx(tt));}
+  if(flatT>=0){flatT+=dt;const y=4.2-flatT*0.85;ball.position.set(-2.5,y,1.5);
+    const r=Math.abs(y)<BR?Math.sqrt(BR*BR-y*y):0;flatC.setAttribute('r',(r/BR*62).toFixed(1));
+    flatTxt.textContent=y>BR?'Nothing yet. The ball is above the plane.':y<-BR?'Gone. To the flat object, the circle just vanished.':'A circle appears, grows, then shrinks. It never sees a ball.';
+    if(flatT>13){flatT=-1;flatEl.hidden=true;$('flatB').classList.remove('on');}}
+  else ballAt(tt,ball.position);
+  {const y=ball.position.y,br=BR*ball.scale.x,on=G[2].visible&&G[3].visible&&Math.abs(y)<br;slice.visible=on;
+   if(on){slice.position.x=ball.position.x;slice.position.z=ball.position.z;slice.scale.setScalar(Math.sqrt(br*br-y*y));}}
+  {const sc=ball.scale.x;orbitRing.position.copy(ball.position);orbitRing.scale.setScalar(sc);orbitA+=dt*0.9*timeRate;
+   nearClock.position.set(ball.position.x+Math.cos(orbitA)*1.6*sc,ball.position.y,ball.position.z+Math.sin(orbitA)*1.6*sc);}{const by=ball.position.y,br=BR*ball.scale.x,on=G[2].visible&&by>br;shadow.visible=on;
+   if(on){shadow.position.x=ball.position.x;shadow.position.z=ball.position.z;shadow.scale.setScalar(br*(1+by*0.06));shadow.material.opacity=Math.max(0.45,0.85-by*0.05);}}
+  tickClock(nearClock,dt*1.2*timeRate);tickClock(farClock,dt*1.2);
+  if(loopG.visible&&G[4].visible){loopU=(loopU+dt*0.09)%1;traveler.position.copy(loopCurve.getPointAt(loopU));}
+  if(first){for(let i=0;i<trailN;i++)trailP.set([ball.position.x,ball.position.y,ball.position.z],i*3);first=false;}
+  trailP.copyWithin(3,0,(trailN-1)*3);trailP.set([ball.position.x,ball.position.y,ball.position.z],0);trailG.attributes.position.needsUpdate=true;
+  minis.forEach(m=>{ballAt(tt+m.ph,m.b.position);m.w.rotation.y=Math.sin((tt+m.ph)*0.2)*0.3;});
+  if(rot4){a4+=dt*0.5;projectTess();}
+  if(unf!==unfTarget){unf=Math.max(0,Math.min(1,unf+dt*0.4*(unfTarget?1:-1)));placeCross();}
+  if(tourI>=0&&!tourPaused){tourLeft-=dt;$('tourBar').style.width=(100*(1-tourLeft/tourLen))+'%';if(tourLeft<=0)tourGo(tourI+1);}
+  if(G[7].visible)unis.forEach(o=>{o.u.rotation.y+=dt*o.spin;o.u.rotation.x+=dt*o.spin*0.5;});
+  if(G[9].visible){j9u+=dt*0.3;if(j9u>1){j9u=0;j9k=(j9k+1)%jump9.length;}j9.position.copy(jump9[j9k].getPoint(j9u));}
+  if(G[10].visible){dust.rotation.y+=dt*0.03;dust.material.opacity=0.6+0.25*Math.sin(tt*1.5);}
+  if(G[11].visible)ripple(tt);
+  if(G[12].visible)moveTime(tt);
+  if(unroll!==target){unroll=Math.max(0,Math.min(1,unroll+dt*0.45*(target?1:-1)));placeTiles();}
+  if(camAnim){const cur=camera.position.length(),nd=cur+(camGoal-cur)*Math.min(1,dt*2.2);camera.position.setLength(nd);if(Math.abs(camGoal-nd)<0.05)camAnim=false;}
+  extrasUpdate(dt);hereEl.style.visibility=shrinkT>=0?'hidden':'';
+  controls.update();renderer.render(scene,camera);placeTags();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
