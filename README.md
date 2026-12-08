@@ -4,7 +4,7 @@ A just-for-fun interactive 3D doodle about dimensions, by Sypher27. It is a pers
 
 It starts at a single point and builds outward, one dimension at a time: a line, a plane, space, the tesseract, branching timelines, other universes, string theory's 10, 11 and 12 dimensions, and finally the **Infinity Multiverse**, Sypher27's own theory, where every bubble holds a complete set of dimensions of its own.
 
-**Open it:** https://cchris2784.github.io/dimensions-inside-dimensions/
+**Open it:** https://cchris2784.github.io/the-dimension-doodle/
 
 - Press + and − to add or remove a dimension, or "Build it up from a point".
 - Drag to spin, scroll or pinch to zoom, and tap anything to read about it.
