@@ -137,6 +137,10 @@ body:not(.collapsed) .mmass{display:none}
 .mvBanner p{margin:0;font-size:14px;flex:1}
 .mvBanner b{color:#9ef0ff}
 .mvBanner button{flex:none}
+#mvMin,#mvX{width:44px;padding:0;font-size:20px}
+.mvBanner.min{width:auto;padding:6px;gap:6px;opacity:.9}
+.mvBanner.min p{display:none}
+.mvBanner.min #mvMin{font-size:15px;width:auto;padding:0 12px}
 .fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s;z-index:6}
 @media(max-width:900px){.mvBanner{bottom:auto;top:calc(max(16px,env(safe-area-inset-top,0px)) + 130px)}}
 .tag.findTag{background:#eef1ff;color:#070a16;font-weight:700;transform:translate(-50%,-100%);pointer-events:none;animation:bob .6s ease-in-out infinite alternate}
@@ -192,7 +196,7 @@ h1{font-size:20px}.hint{display:none}
   <div class="row" id="padUD"><button data-k="y" data-v="1">Rise</button><button data-k="y" data-v="-1">Sink</button></div>
   <div class="row" id="padT"><button data-k="t" data-v="-1">◀ Back in time</button><button data-k="t" data-v="1">Time ▶</button></div>
 </div>
-<div class="mvBanner" id="mvBanner" hidden><p><b id="mvHead">Inside another set of dimensions.</b> <span id="mvText"></span></p><button id="mvBack">Back to ours</button></div>
+<div class="mvBanner" id="mvBanner" hidden><p><b id="mvHead">Inside another set of dimensions.</b> <span id="mvText"></span></p><button id="mvMin" aria-label="Make smaller">–</button><button id="mvBack">Back to ours</button><button id="mvX" aria-label="Close">×</button></div>
 <div class="fade" id="fade"></div>
 <div class="here" id="here"><span>You are here</span><i></i></div>
 <div class="pop" id="pop" hidden><button id="popX" aria-label="Close">×</button><b id="popT"></b><span class="k" id="popK"></span><p id="popD"></p><p class="meta" id="popP"></p><p class="meta" id="popU"></p><p class="meta" id="popS"></p><ul id="popL"></ul></div>
@@ -741,14 +745,14 @@ function zoomUpdate(dt){if(!zoom)return;zoom.t+=dt;const e=easeIO(Math.min(1,zoo
   if(zoom.t>1.1)$('fade').style.opacity=1;
   if(zoom.t>1.7&&zoom.uni){const o=zoom.uni;zoom=null;enteredUni(o);return;}
   if(zoom.t>1.7){const i=zoom.i;zoom=null;insideMV=i;mvDepth++;applyTint(((i+1)*0.11+mvDepth*0.07)%1);setLevel(13,true);controls.target.set(0,0,0);
-    mvVisits++;$('mvHead').textContent='Infinity Multiverse, level '+mvDepth+'. Universes visited: '+mvVisits+'.';$('mvText').textContent=' '+MV_TEXT[i%MV_TEXT.length]+' It has all its own dimensions, from the point to its own Infinity Multiverse. Press minus to walk in, or tap one of its bubbles to go deeper.';$('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce&&!ctrl;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}}
+    mvVisits++;$('mvHead').textContent='Infinity Multiverse, level '+mvDepth+'. Universes visited: '+mvVisits+'.';$('mvText').textContent=' '+MV_TEXT[i%MV_TEXT.length]+' It has all its own dimensions, from the point to its own Infinity Multiverse. Press minus to walk in, or tap one of its bubbles to go deeper.';showMv();$('fade').style.opacity=0;controls.autoRotate=!reduce&&!ctrl;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}}
 // fly into one of the 8th dimension's universes and see its own branching histories
 function enterUni(o){if(zoom)return;popEl.hidden=true;controls.autoRotate=false;camAnim=false;
   const t=o.u.getWorldPosition(new THREE.Vector3()),from=camera.position.clone();zoom={uni:o,t:0,from,to:t.clone().add(from.clone().sub(t).normalize().multiplyScalar(14)),target:t,ft:controls.target.clone()};}
 function enteredUni(o){insideMV=99;mvVisits++;const hsl={};o.col.getHSL(hsl);applyTint((hsl.h+0.5)%1);setLevel(6,true);controls.target.set(0,0,0);
   $('mvHead').textContent='Inside another universe. Universes visited: '+mvVisits+'.';
   $('mvText').textContent=' '+o.rules+' These are its own branching histories, every way its story could go. Press plus to step back out through the dimensions, or Back to ours to return home.';
-  $('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}
+  showMv();$('fade').style.opacity=0;controls.autoRotate=!reduce;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}
 addXTag('tap a universe to go inside its histories','#c6ff4a',()=>liveUnis[2].u.position.clone().add(new THREE.Vector3(0,liveUnis[2].r+3,0)),()=>level===8);
 addXTag('our whole stack: one bubble','#9ef0ff',()=>new THREE.Vector3(0,142,0),()=>level>=13&&insideMV<0);
 addXTag('this stack: one bubble','#9ef0ff',()=>new THREE.Vector3(0,142,0),()=>level>=13&&insideMV>=0);
@@ -1172,6 +1176,10 @@ if(store('dimTheme')==='light')setTheme(true);if(store('dimSimple')==='1')setSim
 
 const CARD_GLOSS={t:'Glossary',c:'#eef1ff',k:'Key words',d:'Short definitions of the terms used in this model.',x:["Dimension: One independent direction, or one more number needed to say where something is.", "Spacetime: General relativity’s combination of three dimensions of space and one of time into a single four-dimensional whole.", "Time dilation: Time running slower in strong gravity or at high speed, compared with somewhere else.", "Tesseract: A four-dimensional cube. What you see is its 3D shadow.", "Projection: A shadow of a shape in fewer dimensions, the way a lamp throws a 3D object’s shadow onto a wall.", "Cross-section: The slice you get where a shape passes through a lower-dimensional world, like the circle the ball makes in the plane.", "Event horizon: A black hole’s edge of no return.", "Singularity: The centre of a black hole, where the maths of general relativity breaks down.", "Many-worlds: Hugh Everett’s interpretation of quantum mechanics, in which every possible outcome happens in its own branch.", "Multiverse: The idea that our universe is one of many.", "String theory: The idea that particles are tiny vibrating strings. Superstring theory needs 10 dimensions.", "M-theory: Edward Witten’s 1995 theory joining the five string theories, using 11 dimensions.", "Brane: Short for membrane: a sheet or higher-dimensional surface in M-theory that strings can end on.", "Calabi–Yau shape: A twisted shape the six extra dimensions of string theory may be curled into.", "F-theory: A 12-dimensional framework from Cumrun Vafa, mostly used as a maths tool."]};
 $('glossB').onclick=()=>showCentered(CARD_GLOSS);$('home2').onclick=goHome;
+let mvT=0;function mvMin(on){$('mvBanner').classList.toggle('min',on);$('mvMin').textContent=on?'Info':'–';$('mvMin').setAttribute('aria-label',on?'Show details':'Make smaller');}
+function showMv(){const b=$('mvBanner');b.hidden=false;mvMin(false);clearTimeout(mvT);}
+$('mvX').onclick=()=>{$('mvBanner').hidden=true;toast('Closed. Tap Home to go back to our dimensions.');};
+$('mvMin').onclick=()=>{clearTimeout(mvT);mvMin(!$('mvBanner').classList.contains('min'));};
 $('mvBack').onclick=()=>{$('fade').style.opacity=1;setTimeout(()=>{applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;setLevel(13,true);$('fade').style.opacity=0;},450);};
 $('pointB').onclick=()=>{if(shrinkT<0)shrinkT=0;};
 $('loopB').onclick=e=>{loopG.visible=!loopG.visible;e.currentTarget.classList.toggle('on',loopG.visible);};
