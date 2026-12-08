@@ -54,7 +54,33 @@ body.collapsed .drawer{left:max(16px,env(safe-area-inset-left,0px))}
 .tabp .it{text-align:left;min-height:56px;padding:8px 10px;font-size:14px}
 .tabp .it small{display:block;color:var(--dim);font-size:12px;font-weight:400;margin-top:2px}
 .tabp .it.on small{color:inherit;opacity:.75}
-.quiz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));background:rgba(12,16,34,.97);border:1px solid #eef1ff;border-radius:14px;padding:16px;z-index:7}
+.quiz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));background:rgba(12,16,34,.97);border:1px solid #eef1ff;border-radius:14px;padding:16px;z-index:7;background:#0c1022}
+.quiz.tool{max-height:84vh;overflow-y:auto}
+.cmpSel{display:flex;gap:8px;margin:6px 0 10px}
+select{font:inherit;font-size:14px;flex:1;min-width:0;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--ink);padding:0 6px}
+select option{background:#10142a;color:#eef1ff}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{border-top:3px solid var(--c);padding-top:6px;font-size:13px}
+.cmp b{color:var(--c);display:block;font-size:14px}
+.cmp .kind{font-size:12px;color:var(--dim)}
+.cmp p{margin:6px 0}
+.tool canvas{width:100%;height:auto;display:block;border-radius:10px;background:rgba(255,255,255,.04)}
+.tool input[type=range]{width:100%}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button.on{background:#eef1ff;color:#0b0f22}
+.tool .big{font-size:17px;font-weight:600;margin:8px 0 2px}
+.tool .note2{font-size:13px;color:var(--dim);margin:6px 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(12,16,34,.96);border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:10px;z-index:9;font-size:14px;max-width:calc(100% - 24px);overflow-wrap:anywhere;transition:opacity .4s}
+.coords{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:48px;background:rgba(7,10,22,.8);padding:6px 10px;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums;z-index:3;color:#eef1ff;pointer-events:none}
+@media(max-width:600px){.coords{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));white-space:nowrap}}
+body.light{--bg:#e6eaf5;--ink:#141a36;--dim:#4c5478;--panel:rgba(250,251,255,.93);color-scheme:light}
+body.light .drawer,body.light .quiz,body.light .tour,body.light .flat,body.light .pop,body.light .toast{background:rgba(250,251,255,.97);border-color:rgba(20,26,54,.25);color:var(--ink)}
+body.light button,body.light select{border-color:rgba(20,26,54,.22);background:rgba(20,26,54,.05)}
+body.light button:hover{background:rgba(20,26,54,.1)}
+body.light .seg button.on{background:#141a36;color:#fff}
+body.light .quiz,body.light .pop{background:#fafbff}
+body.light .tabs .tab.on{background:#141a36;color:#fff;border-color:#141a36}
+body.light .tag{background:rgba(20,26,54,.8)}
 .quiz h3{margin:0 0 4px;font-size:13px;color:var(--dim);font-weight:500}
 .quiz p.q{margin:0 0 12px;font-size:17px;font-weight:600}
 .quiz .opts{display:grid;gap:8px}
@@ -121,7 +147,7 @@ body:not(.collapsed) .mmass{display:none}
 .here{position:fixed;left:0;top:0;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;color:#070a16}
 .here span{background:#ffc247;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .here i{width:2px;height:22px;background:#ffc247}
-.pop{max-height:calc(100% - 20px);overflow-y:auto;cursor:pointer;position:fixed;left:0;top:0;width:min(320px,calc(100% - 20px));background:rgba(12,16,34,.95);border:1px solid var(--c);border-radius:12px;padding:12px 14px;font-size:14px;z-index:5}
+.pop{max-height:calc(100% - 20px);overflow-y:auto;cursor:pointer;position:fixed;left:0;top:0;width:min(320px,calc(100% - 20px));background:#0c1022;border:1px solid var(--c);border-radius:12px;padding:12px 14px;font-size:14px;z-index:5}
 .pop b{display:block;color:var(--c);font-size:16px;margin-bottom:2px}
 .pop .k{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);margin-bottom:6px}
 .pop p{margin:0;color:var(--dim)}
@@ -213,6 +239,14 @@ h1{font-size:20px}.hint{display:none}
     <button class="it" id="newB">What’s new<small>version 2.0</small></button>
   </div>
   <div class="tabp" id="tabExplore" hidden>
+    <button class="it" id="compareB">Compare two<small>side by side</small></button>
+    <button class="it" id="sliceB">Slice a tesseract<small>what 3D sees of 4D</small></button>
+    <button class="it" id="scaleB">Scale<small>from tiny to the universe</small></button>
+    <button class="it" id="coordB">Coordinates<small>numbers to say where</small></button>
+    <button class="it" id="randB">Random jump<small>surprise me</small></button>
+    <button class="it" id="linkB">Link to this one<small>copy a link</small></button>
+    <button class="it" id="shareB">Share<small>send the model</small></button>
+    <button class="it" id="shotB">Screenshot<small>save a picture</small></button>
     <button class="it" id="build">Build it up from a point<small>adds one dimension at a time</small></button>
     <button class="it" id="unfoldB">Unfold tesseract<small>open the 4D cube into a cross</small></button>
     <button class="it" id="rot4">Rotate in 4D<small>turn the tesseract</small></button>
@@ -222,7 +256,14 @@ h1{font-size:20px}.hint{display:none}
     <button class="it" id="pointB" hidden>Shrink to one point<small>the 10th dimension’s view</small></button>
   </div>
   <div class="tabp" id="tabView" hidden>
+    <button class="it" id="pauseB">Pause motion<small>freeze everything</small></button>
+    <button class="it" id="slowB">Slow motion<small>a quarter speed</small></button>
     <button class="it" id="spin">Pause spin<small>stop the camera turning</small></button>
+    <button class="it" id="resetB">Reset view<small>zoom to fit</small></button>
+    <button class="it" id="fullB">Full screen<small>hide the browser</small></button>
+    <button class="it" id="themeB">Light mode<small>bright background</small></button>
+    <button class="it" id="soundB">Sound on<small>soft tones</small></button>
+    <button class="it" id="simpleB">Simple mode<small>for older phones</small></button>
   </div>
 </div>
 
@@ -295,7 +336,7 @@ scene.add(new THREE.AmbientLight(0xffffff,0.55));
 const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(6,12,8);scene.add(sun);
 const S=12,H=S/2,L=10;
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const root=new THREE.Group();scene.add(root);
+const root=new THREE.Group();scene.add(root);let starPts;
 const G=[];for(let i=0;i<=NL;i++){const g=new THREE.Group();root.add(g);G.push(g);}
 const lineMat=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o});
 const fib=(n,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*2.39996;return new THREE.Vector3(Math.cos(th)*r,y,Math.sin(th)*r);};
@@ -317,7 +358,7 @@ const segLines=(seg,col,op)=>{const g=new THREE.BufferGeometry();g.setAttribute(
 // stars
 {const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<1200;i++){const v=fib(1200,i).multiplyScalar(4200+rnd()*600);p.push(v.x,v.y,v.z);}
 g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
-scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8090c0,size:6,fog:false})));}
+starPts=new THREE.Points(g,new THREE.PointsMaterial({color:0x8090c0,size:6,fog:false}));scene.add(starPts);}
 
 // 1D line
 const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,L,12),new THREE.MeshBasicMaterial({color:COL[1]}));
@@ -838,7 +879,6 @@ function tickMini(c,da){const u=c.userData;u.a+=da;u.mn.rotation.z=-u.a;u.hr.rot
 const CARD_SUMMARY={t:'The whole journey',c:'#ffe28a',k:'Summary',d:'From a single point to twelve dimensions, each one wrapping the one before it.',x:['0: a single point, with nowhere to go.','1: a line, forward and back.','2: a plane, where you can go around things.','3: space, our world, where you can go over and under.','4: the tesseract in geometry; in physics, 4D spacetime, curved by mass.','5 to 10, as an analogy: 5, every branch our history could take.','6: seeing every branch and hopping between them.','7: other universes with their own laws.','8: every history of every universe.','9: jumping between any of them.','10: everything gathered into one point.','11: M-theory’s membranes (superstring theory itself uses 10).','12: a speculative second direction of time.','Beyond that: your own Infinity Multiverse, other whole sets of dimensions, bubbles within bubbles that never stop.']};
 
 function extrasUpdate(dt){
-  zoomUpdate(dt);
   const lv=level;
   if(G[3].visible){const fx=t=>Math.sin(t*0.53)*3.8+Math.sin(t*1.3)*0.8,fz=t=>2.6+Math.cos(t*0.71)*2.2;
     fish3.position.set(fx(tt),0.7+Math.sin(tt*0.9)*0.5,fz(tt));fish3.rotation.y=-Math.atan2(fz(tt+0.05)-fz(tt),fx(tt+0.05)-fx(tt));
@@ -898,6 +938,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 });
 const LEARN_T=new Set(['About this model','Timeline','About the theories','Behind the model','Colour key','Further reading','What’s new','Cards opened','Glossary','The whole journey']);
 function showCard(cd,x,y){
+  if(window.__tick)window.__tick();
   if(typeof seen!=='undefined'&&!LEARN_T.has(cd.t)){seen.add(cd.t);$('cardsN').textContent=seen.size+' found';}
   popEl.style.setProperty('--c',cd.c);
   document.getElementById('popT').textContent=cd.t;document.getElementById('popK').textContent=cd.k;document.getElementById('popD').textContent=cd.d;
@@ -927,6 +968,7 @@ function setLevel(k,instant){
   if(!instant&&prev<6&&level>=6)flash6=1.6;
   if(typeof padRefresh==='function'&&ctrl)padRefresh();
   if(!instant&&prev<12&&level===12)setTimeout(()=>{if(level===12)showCard(CARD_SUMMARY,innerWidth/2-170,80);},1200);
+  if(prev!==level&&window.__chime)window.__chime(level);
   pt.visible=level===0;spot.visible=level>=1;$('mmassBox').hidden=level<3;
   [...list.children].forEach(li=>{const n=+li.dataset.k;li.classList.toggle('off',n>level);li.classList.toggle('cur',n===level);});
   controls.target.set(0,0,0);
@@ -1039,6 +1081,93 @@ function quizShow(){quizEl.innerHTML='';const h=document.createElement('h3');con
   const nx=document.createElement('button');nx.textContent=qi===QUIZ.length-1?'See score':'Next';nx.hidden=true;nx.onclick=()=>{qi++;quizShow();};const cl=document.createElement('button');cl.textContent='Close';cl.onclick=()=>{quizEl.hidden=true;};qb.append(nx,cl);
   quizEl.append(h,qp,op,fb,qb);}
 $('quizB').onclick=()=>{qi=0;qScore=0;quizShow();quizEl.hidden=false;openDrawer(false);};
+// ---------- Round 2: Explore and View tools ----------
+let paused=false,speedMul=1,coordOn=false,toolTick=null,soundOn=false,actx=null,simple=false;
+const PAGES='https://cchris2784.github.io/dimensions-inside-dimensions/';
+const NUMS=["none: there is only one place", "1 number", "2 numbers", "3 numbers", "4 numbers (in physics: 3 of space plus time)", "not a real count: this is an analogy", "not a real count: this is an analogy", "not a real count: this is an analogy", "not a real count: this is an analogy", "not a real count: this is an analogy", "not a real count (superstring theory uses 10)", "11 in M-theory: 10 of space plus time", "12 in F-theory, a maths tool", "your own theory"],SCALE=[[-35, "Planck length", "The smallest length that makes sense in physics. String theory’s extra dimensions could be curled up about this small."], [-19, "Smallest distance the Large Hadron Collider can probe", "No sign of extra dimensions down to here."], [-15, "A proton", ""], [-10, "An atom", ""], [-4.3, "About a twentieth of a millimetre", "Gravity has been tested this close. Large extra dimensions bigger than this would already have shown up."], [-3, "A grain of sand", ""], [0.2, "A person", ""], [7.1, "The Earth", ""], [11.2, "Earth to the Sun", ""], [16, "One light year", ""], [21, "The Milky Way", ""], [26.9, "The observable universe", "Everything we can see. If other universes exist, they are beyond this."]];
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const toastEl=document.createElement('div');toastEl.className='toast';toastEl.hidden=true;document.body.appendChild(toastEl);let toastT=0;
+const toast=t=>{toastEl.textContent=t;toastEl.hidden=false;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.style.opacity=0;setTimeout(()=>toastEl.hidden=true,400);},3200);};
+const toolEl=document.createElement('div');toolEl.className='quiz tool';toolEl.hidden=true;document.body.appendChild(toolEl);
+function closeTool(){toolEl.hidden=true;toolTick=null;}
+function openTool(title,build){toolTick=null;toolEl.innerHTML='';const h=document.createElement('h3');h.textContent=title;const body=document.createElement('div');const qb=document.createElement('div');qb.className='qb';const cl=document.createElement('button');cl.textContent='Close';cl.onclick=closeTool;qb.appendChild(cl);toolEl.append(h,body,qb);build(body);toolEl.hidden=false;quizEl.hidden=true;popEl.hidden=true;openDrawer(false);}
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+// compare
+$('compareB').onclick=()=>openTool('Compare two dimensions',b=>{
+  const mk=v=>{const s=document.createElement('select');DIMS.forEach((d,k)=>{const o=el('option',dimLabel(k));o.value=k;s.appendChild(o);});s.value=v;s.onchange=draw;return s;};
+  const a=mk(level===3?2:Math.min(3,level)),c=mk(level===3?4:level),row=el('div',null,'cmpSel'),out=el('div',null,'cmp');row.append(a,c);b.append(row,out);
+  const col=k=>{const d=DIMS[k],w=el('div');w.style.setProperty('--c',d.c);w.append(el('b',dimLabel(k)),el('span',KIND(k),'kind'),el('p',SUM[k]),el('p','Numbers to say where you are: '+NUMS[k]),el('p','Proof: '+(d.proof||'none yet.')));return w;};
+  function draw(){out.innerHTML='';out.append(col(+a.value),col(+c.value));}draw();});
+// slice a tesseract
+$('sliceB').onclick=()=>openTool('Slice a tesseract',b=>{
+  const cv=el('canvas');cv.width=600;cv.height=440;const g=cv.getContext('2d');
+  const seg=el('div',null,'seg'),bF=el('button','Face first'),bC=el('button','Corner first');seg.append(bF,bC);
+  const sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=1000;sl.value=500;
+  const big=el('p','','big'),nt=el('p','','note2');
+  b.append(el('p','A 3D world can only see the slice a 4D cube makes as it passes through. Move the slider to push the tesseract through our space.','note2'),seg,cv,sl,big,nt);
+  let mode='C',ang=0;const setM=m=>{mode=m;bF.classList.toggle('on',m==='F');bC.classList.toggle('on',m==='C');};bF.onclick=()=>setM('F');bC.onclick=()=>setM('C');setM('C');
+  const V=[];for(let i=0;i<16;i++)V.push([i&1,i>>1&1,i>>2&1,i>>3&1]);
+  const r2=Math.SQRT2,r6=Math.sqrt(6),r12=Math.sqrt(12);
+  const BC=[[1/r2,-1/r2,0,0],[1/r6,1/r6,-2/r6,0],[1/r12,1/r12,1/r12,-3/r12]],BF=[[1,0,0,0],[0,1,0,0],[0,0,1,0]];
+  toolTick=dt=>{ang+=dt*0.5;const u=sl.value/1000;const f=mode==='C'?v=>v[0]+v[1]+v[2]+v[3]:v=>v[3];const sv=mode==='C'?0.0033+u*3.994:0.002+u*0.996;const B=mode==='C'?BC:BF;
+    const pts=[],segs=[];
+    for(let a=0;a<4;a++)for(let c=a+1;c<4;c++){const o=[0,1,2,3].filter(x=>x!==a&&x!==c);
+      for(let m=0;m<4;m++){const base=[0,0,0,0];base[o[0]]=m&1;base[o[1]]=m>>1&1;
+        const cor=[[0,0],[1,0],[1,1],[0,1]].map(([p,q])=>{const v=base.slice();v[a]=p;v[c]=q;return v;});const hit=[];
+        for(let e=0;e<4;e++){const P=cor[e],Q=cor[(e+1)%4],fp=f(P),fq=f(Q);if((fp-sv)*(fq-sv)<0){const t=(sv-fp)/(fq-fp);hit.push(P.map((x,i)=>x+(Q[i]-x)*t));}}
+        if(hit.length===2)segs.push(hit);}}
+    const to3=v=>B.map(r=>r.reduce((s2,x,i)=>s2+x*(v[i]-0.5),0));
+    const ca=Math.cos(ang),sa=Math.sin(ang),cb=Math.cos(0.5),sb=Math.sin(0.5);
+    const pr=v=>{let [x,y,z]=to3(v);[x,z]=[x*ca+z*sa,-x*sa+z*ca];[y,z]=[y*cb-z*sb,y*sb+z*cb];return [300+x*150,220-y*150];};
+    g.clearRect(0,0,600,440);g.lineWidth=3;g.strokeStyle=DIMS[4].c;g.fillStyle='#ffffff';
+    segs.forEach(([p,q])=>{const A=pr(p),Bq=pr(q);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Bq[0],Bq[1]);g.stroke();});
+    segs.forEach(sq=>sq.forEach(p=>{const A=pr(p);g.beginPath();g.arc(A[0],A[1],4,0,7);g.fill();}));
+    if(mode==='F'){big.textContent='A cube';nt.textContent='Sliced face first, every slice is the same cube. It pops into our space, stays the same, then vanishes.';}
+    else{const d=Math.abs(sv-2);big.textContent=d<0.08?'An octahedron':d>0.94?'A tetrahedron':'A tetrahedron with its corners cut off';nt.textContent='Sliced corner first, a tiny triangle pyramid appears, grows, turns into an eight-sided octahedron in the middle, then shrinks away again.';}};});
+// scale
+$('scaleB').onclick=()=>openTool('Scale',b=>{
+  const sl=document.createElement('input');sl.type='range';sl.min=-35;sl.max=27;sl.step=0.1;sl.value=0;
+  const big=el('p','','big'),sz=el('p','','note2'),nt=el('p','','note2');
+  b.append(el('p','Slide from the smallest length in physics to the whole observable universe. If extra dimensions are real, they must be hidden at one end of this range.','note2'),sl,sz,big,nt);
+  const up=()=>{const x=+sl.value;let best=SCALE[0];SCALE.forEach(s2=>{if(Math.abs(s2[0]-x)<Math.abs(best[0]-x))best=s2;});sz.textContent='About 10^'+x.toFixed(1)+' metres';big.textContent=best[1];nt.textContent=best[2];};sl.oninput=up;up();});
+// coordinates
+const coordEl=document.createElement('div');coordEl.className='coords';coordEl.hidden=true;document.body.appendChild(coordEl);
+const fm=n=>(n>=0?' ':'')+n.toFixed(1);
+function coordUpdate(){const p=ball.position;let t;
+  if(level===0)t='Point: no numbers needed. There is only one place.';
+  else if(level===1)t='Dot on the line: x = '+fm(dot.position.x);
+  else if(level===2)t='Flat disc: (x, y) = ('+fm(disc.position.x)+','+fm(disc.position.z)+')';
+  else if(level===3)t='Gold ball: (x, y, z) = ('+fm(p.x)+','+fm(p.z)+','+fm(p.y)+')';
+  else t='Gold ball: (x, y, z, t) = ('+fm(p.x)+','+fm(p.z)+','+fm(p.y)+','+fm(tt)+')'+(level>=5?'. Past 4, extra numbers are an analogy.':'');
+  coordEl.textContent=t;}
+$('coordB').onclick=e=>{coordOn=!coordOn;coordEl.hidden=!coordOn;e.currentTarget.classList.toggle('on',coordOn);};
+$('randB').onclick=()=>{stopBuild();let k;do{k=Math.floor(Math.random()*(NL+1));}while(k===level);setLevel(k);openDrawer(false);};
+const linkFor=()=>PAGES+'#d='+level;
+const copy=(txt,msg)=>{const done=()=>toast(msg);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>toast(txt));else toast(txt);};
+$('linkB').onclick=()=>copy(linkFor(),'Link copied: '+dimLabel(level)+'.');
+$('shareB').onclick=()=>{const d={title:'Dimensions inside dimensions',text:'Explore the '+dimLabel(level)+', by Sypher27.',url:linkFor()};if(navigator.share)navigator.share(d).catch(()=>{});else copy(d.url,'Link copied. Paste it anywhere to share.');};
+$('shotB').onclick=()=>{try{renderer.render(scene,camera);const sc=renderer.domElement,c=document.createElement('canvas');c.width=sc.width;c.height=sc.height;const g=c.getContext('2d');g.drawImage(sc,0,0);
+  const f=Math.max(14,Math.round(c.height/40));g.font='600 '+f+'px system-ui,sans-serif';g.fillStyle=document.body.classList.contains('light')?'rgba(20,26,54,.9)':'rgba(255,255,255,.9)';g.fillText('Dimensions inside dimensions · by Sypher27 · '+dimLabel(level),f,c.height-f);
+  c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='dimensions-'+level+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Picture saved.');});}catch(err){toast('This browser would not save the picture.');}};
+// view
+let spinWas=true;
+$('pauseB').onclick=e=>{paused=!paused;const b2=e.currentTarget;b2.classList.toggle('on',paused);setLab(b2,paused?'Resume motion':'Pause motion');if(paused){spinWas=controls.autoRotate;controls.autoRotate=false;}else controls.autoRotate=spinWas&&!reduce;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');};
+$('slowB').onclick=e=>{speedMul=speedMul===1?0.25:1;e.currentTarget.classList.toggle('on',speedMul<1);controls.autoRotateSpeed=0.6*speedMul;};
+$('resetB').onclick=()=>{controls.target.set(0,0,0);camera.position.copy(new THREE.Vector3(0.5,0.38,0.78).normalize().multiplyScalar(camGoal));camAnim=false;};
+const fsOK=!!(document.documentElement.requestFullscreen&&document.fullscreenEnabled);if(!fsOK)$('fullB').hidden=true;
+$('fullB').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not allowed here.'));};
+document.addEventListener('fullscreenchange',()=>setLab($('fullB'),document.fullscreenElement?'Exit full screen':'Full screen'));
+function setTheme(light){document.body.classList.toggle('light',light);const c=light?'#e6eaf5':'#070a16';scene.background.set(c);scene.fog.color.set(c);setLab($('themeB'),light?'Dark mode':'Light mode');$('themeB').querySelector('small').textContent=light?'dark background':'bright background';store('dimTheme',light?'light':'dark');}
+$('themeB').onclick=()=>setTheme(!document.body.classList.contains('light'));
+const tone=(f,d,v)=>{if(!soundOn||!actx)return;const o=actx.createOscillator(),gn=actx.createGain(),t0=actx.currentTime;o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(v,t0+0.02);gn.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(gn).connect(actx.destination);o.start(t0);o.stop(t0+d+0.05);};
+const STEPS=[0,2,4,7,9,12,14,16,19,21,24,26,28,31];
+window.__chime=k=>{tone(262*Math.pow(2,STEPS[k]/12),1.4,0.07);tone(262*Math.pow(2,(STEPS[k]+7)/12),1.1,0.03);};
+window.__tick=()=>tone(1320,0.12,0.025);
+$('soundB').onclick=e=>{soundOn=!soundOn;if(soundOn&&!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==='suspended')actx.resume();const b2=e.currentTarget;b2.classList.toggle('on',soundOn);setLab(b2,soundOn?'Sound off':'Sound on');if(soundOn)window.__chime(level);};
+function setSimple(on){simple=on;renderer.setPixelRatio(on?1:Math.min(devicePixelRatio,2));starPts.visible=!on;resize();$('simpleB').classList.toggle('on',on);setLab($('simpleB'),on?'Full detail':'Simple mode');store('dimSimple',on?'1':'0');}
+$('simpleB').onclick=()=>setSimple(!simple);
+if(store('dimTheme')==='light')setTheme(true);if(store('dimSimple')==='1')setSimple(true);
+
 
 const CARD_GLOSS={t:'Glossary',c:'#eef1ff',k:'Key words',d:'Short definitions of the terms used in this model.',x:["Dimension: One independent direction, or one more number needed to say where something is.", "Spacetime: General relativity’s combination of three dimensions of space and one of time into a single four-dimensional whole.", "Time dilation: Time running slower in strong gravity or at high speed, compared with somewhere else.", "Tesseract: A four-dimensional cube. What you see is its 3D shadow.", "Projection: A shadow of a shape in fewer dimensions, the way a lamp throws a 3D object’s shadow onto a wall.", "Cross-section: The slice you get where a shape passes through a lower-dimensional world, like the circle the ball makes in the plane.", "Event horizon: A black hole’s edge of no return.", "Singularity: The centre of a black hole, where the maths of general relativity breaks down.", "Many-worlds: Hugh Everett’s interpretation of quantum mechanics, in which every possible outcome happens in its own branch.", "Multiverse: The idea that our universe is one of many.", "String theory: The idea that particles are tiny vibrating strings. Superstring theory needs 10 dimensions.", "M-theory: Edward Witten’s 1995 theory joining the five string theories, using 11 dimensions.", "Brane: Short for membrane: a sheet or higher-dimensional surface in M-theory that strings can end on.", "Calabi–Yau shape: A twisted shape the six extra dimensions of string theory may be curled into.", "F-theory: A 12-dimensional framework from Cumrun Vafa, mostly used as a maths tool."]};
 $('glossB').onclick=()=>showCentered(CARD_GLOSS);$('home2').onclick=goHome;
@@ -1055,11 +1184,12 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSiz
 if(stage.clientWidth<600)document.body.classList.add('collapsed');
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 setLevel(NL,true);
+{const m=/[#&]d=(\d+)/.exec(location.hash);if(m)setLevel(Math.min(NL,+m[1]),true);}
 
 let last=performance.now(),tt=0,first=true,j6u=0,j6k=0,j9u=0,j9k=0;
 const tmp=new THREE.Vector3();
 function loop(now){
-  const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;if(!reduce)tt+=dt;
+  const rdt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;const dt=paused?0:rdt*speedMul;if(!reduce)tt+=dt;
   dot.position.x=0.7+(Math.sin(tt*0.8)+1)/2*(L/2-1.2);halo.scale.setScalar(1+0.25*Math.sin(tt*5));
   {const fx=t=>Math.sin(t*0.53)*3.8+Math.sin(t*1.3)*0.8,fz=t=>2.6+Math.cos(t*0.71)*2.2;
    disc.position.set(fx(tt),0.04,fz(tt));disc.rotation.y=-Math.atan2(fz(tt+0.05)-fz(tt),fx(tt+0.05)-fx(tt));}
@@ -1087,8 +1217,8 @@ function loop(now){
   if(G[11].visible)ripple(tt);
   if(G[12].visible)moveTime(tt);
   if(unroll!==target){unroll=Math.max(0,Math.min(1,unroll+dt*0.45*(target?1:-1)));placeTiles();}
-  if(camAnim){const cur=camera.position.length(),nd=cur+(camGoal-cur)*Math.min(1,dt*2.2);camera.position.setLength(nd);if(Math.abs(camGoal-nd)<0.05)camAnim=false;}
-  extrasUpdate(dt);hereEl.style.visibility=shrinkT>=0?'hidden':'';
+  if(camAnim){const cur=camera.position.length(),nd=cur+(camGoal-cur)*Math.min(1,rdt*2.2);camera.position.setLength(nd);if(Math.abs(camGoal-nd)<0.05)camAnim=false;}
+  zoomUpdate(rdt);extrasUpdate(dt);if(toolTick)toolTick(rdt);if(coordOn)coordUpdate();hereEl.style.visibility=shrinkT>=0?'hidden':'';
   controls.update();renderer.render(scene,camera);placeTags();
   requestAnimationFrame(loop);
 }
