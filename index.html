@@ -37,6 +37,33 @@ h1{font-size:26px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:70
 .list li.cur{background:rgba(255,255,255,.07)}
 .list li.cur .d{display:block}
 .note{color:var(--dim);font-size:13px;margin:10px 0 0}
+.sum{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.4}
+.sum b{color:var(--c)}
+.btns.three button{flex:1 1 0}
+.moreB{background:#eef1ff;color:#070a16;border-color:#eef1ff}
+.moreB:hover{background:#fff}
+.dl{margin-top:10px}.dl summary{cursor:pointer;color:var(--dim);font-size:13.5px;padding:6px 2px}
+.drawer{position:fixed;left:calc(max(20px,env(safe-area-inset-left,0px)) + 372px);bottom:max(20px,env(safe-area-inset-bottom,0px));width:440px;max-height:calc(100% - 40px);overflow-y:auto;background:rgba(12,16,34,.95);border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:14px;z-index:4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.collapsed .drawer{left:max(16px,env(safe-area-inset-left,0px))}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.tabs{display:flex;gap:6px}
+.tabs .tab{min-height:36px;padding:4px 14px;border-radius:999px;font-size:13.5px}
+.tabs .tab.on{background:#eef1ff;color:#070a16;border-color:#eef1ff}
+#drawerX{flex:none;min-height:36px;min-width:36px;padding:0;font-size:18px;border:0;background:none}
+.tabp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabp .it{text-align:left;min-height:56px;padding:8px 10px;font-size:14px}
+.tabp .it small{display:block;color:var(--dim);font-size:12px;font-weight:400;margin-top:2px}
+.tabp .it.on small{color:inherit;opacity:.75}
+.quiz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));background:rgba(12,16,34,.97);border:1px solid #eef1ff;border-radius:14px;padding:16px;z-index:7}
+.quiz h3{margin:0 0 4px;font-size:13px;color:var(--dim);font-weight:500}
+.quiz p.q{margin:0 0 12px;font-size:17px;font-weight:600}
+.quiz .opts{display:grid;gap:8px}
+.quiz .opts button{text-align:left}
+.quiz .opts button.right{background:#1f5c3c;border-color:#5ef0a0}
+.quiz .opts button.wrong{background:#5c1f2a;border-color:#ff4a5e}
+.quiz .fb{min-height:20px;margin:10px 0 0;font-size:14px;color:var(--dim)}
+.quiz .qb{display:flex;gap:8px;margin-top:10px}
+@media(max-width:900px){.drawer{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));max-height:72%}}
 .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 button{font:inherit;font-size:14px;font-weight:500;padding:9px 12px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;flex:1 1 120px}
 button:hover{background:rgba(255,255,255,.12)}
@@ -161,28 +188,42 @@ h1{font-size:20px}.hint{display:none}
     <div class="lv"><b id="lvN">12</b>dimensions</div>
     <button id="plus" aria-label="Add a dimension">+</button>
   </div>
-  <button id="build">Build it up from a point</button>
-  <div class="btns">
+  <p class="sum" id="sum"></p>
+  <div class="btns three">
+    <button id="tourB">Tour</button>
     <button id="homeB">Home</button>
-    <button id="glossB">Glossary</button>
+    <button id="moreB" class="moreB">More ▸</button>
   </div>
-  <div class="btns">
-    <button id="tourB">Take the tour</button>
-    <button id="flatB">Flatland demo</button>
-    <button id="unfoldB">Unfold tesseract</button>
+  <label class="mass" for="mass" id="massBox"><span>Gold ball mass (gravity slows time)</span><b id="massV">time ×1.00</b><input type="range" id="mass" min="1" max="10" step="1" value="1"></label>
+  <details class="dl"><summary>All dimensions</summary><ul class="list" id="list"></ul></details>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="dh"><div class="tabs" role="tablist"><button class="tab on" data-tab="Learn">Learn</button><button class="tab" data-tab="Explore">Explore</button><button class="tab" data-tab="View">View</button></div><button id="drawerX" aria-label="Close">×</button></div>
+  <div class="tabp" id="tabLearn">
+    <button class="it" id="aboutB">About this model<small>what’s real and what’s a picture</small></button>
+    <button class="it" id="glossB">Glossary<small>15 key words</small></button>
+    <button class="it" id="timeB">Timeline<small>Euclid to today</small></button>
+    <button class="it" id="theoB">About the theories<small>one line each</small></button>
+    <button class="it" id="behindB">Behind the model<small>4D shadow on a 2D screen</small></button>
+    <button class="it" id="colorB">Colour key<small>what each colour means</small></button>
+    <button class="it" id="readB">Further reading<small>books to go deeper</small></button>
+    <button class="it" id="quizB">Quiz<small>test yourself</small></button>
+    <button class="it" id="cardsB">Cards opened<small id="cardsN">none yet</small></button>
+    <button class="it" id="newB">What’s new<small>version 2.0</small></button>
   </div>
-  <ul class="list" id="list"></ul>
-  <p class="note">About the nested look: showing each dimension as a shell around the last is a visual trick for exploring projections and cross-sections. Real dimensions are not containers sitting inside one another; each one is just another independent direction. Tap any shell to read about it.</p>
-  <p class="note">0 to 4 are spatial geometry, and general relativity’s 4D spacetime drives the gravity and clock controls. 5 to 10 use the popular timelines analogy. Superstring theory needs 10 dimensions and M-theory 11; a 12th and the Infinity Multiverse are speculative or creative layers. Nothing past the 4th dimension has been proven.</p>
-  <div class="btns">
-    <button id="rot4">Rotate in 4D</button>
-    <button id="loopB" class="on">Time loop</button>
-    <button id="unroll">Unroll picture</button>
-    <button id="spin">Pause spin</button>
-    <button id="pointB" hidden>Shrink to one point</button>
+  <div class="tabp" id="tabExplore" hidden>
+    <button class="it" id="build">Build it up from a point<small>adds one dimension at a time</small></button>
+    <button class="it" id="unfoldB">Unfold tesseract<small>open the 4D cube into a cross</small></button>
+    <button class="it" id="rot4">Rotate in 4D<small>turn the tesseract</small></button>
+    <button class="it" id="flatB">Flatland demo<small>a ball through a flat world</small></button>
+    <button class="it on" id="loopB">Time loop<small>show or hide it</small></button>
+    <button class="it" id="unroll">Unroll picture<small>a 2D picture onto the line</small></button>
+    <button class="it" id="pointB" hidden>Shrink to one point<small>the 10th dimension’s view</small></button>
   </div>
-  
-  <label class="mass" for="mass"><span>Gold ball mass (gravity slows time)</span><b id="massV">time ×1.00</b><input type="range" id="mass" min="1" max="10" step="1" value="1"></label>
+  <div class="tabp" id="tabView" hidden>
+    <button class="it" id="spin">Pause spin<small>stop the camera turning</small></button>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -229,9 +270,11 @@ Object.assign(DIMS[10],{"src": "Rob Bryanton’s analogy (2006); superstring the
 Object.assign(DIMS[11],{"src": "Edward Witten’s M-theory (1995); Lisa Randall and Raman Sundrum’s brane worlds (1999); the ekpyrotic universe of Justin Khoury, Burt Ovrut, Paul Steinhardt and Neil Turok (2001).", "unknown": "Nobody has a complete formulation of M-theory, and no extra dimension has been detected. Searches at the Large Hadron Collider found none at the scales tested."});
 Object.assign(DIMS[12],{"src": "Cumrun Vafa’s F-theory (1996); Itzhak Bars’ two-time physics (late 1990s).", "unknown": "Whether a second time dimension could make physical sense. Most physicists doubt it, because two times allow cause-and-effect paradoxes."});
 Object.assign(DIMS[13],{"src": "Sypher27’s own idea.", "unknown": "It is a creative layer, so there is nothing to test yet."});
+const SUM=["A single point: a position with no size and nowhere to go.", "One direction: forward and back along a line.", "Two directions: a flat plane, like a sheet of paper.", "Length, width and height: our world. Gravity and time show up here.", "A fourth direction of space, drawn as the tesseract, and in physics, 4D spacetime.", "Analogy: every way our history could branch.", "Analogy: seeing every branch at once and hopping between them.", "Analogy: other universes with their own laws.", "Analogy: every history of every universe.", "Analogy: jumping between any of them.", "Analogy: everything at once. Superstring theory also uses 10.", "M-theory’s 11 dimensions, with branes. Unproven.", "Speculative: a twelfth dimension, a second direction of time.", "A creative layer: endless bubble universes, each with its own stack of dimensions."];
 const NL=DIMS.length-1;
 const dimLabel=k=>k===13?'∞ '+DIMS[k].t:ord(k)+' dimension: '+DIMS[k].t;
 const lvNum=k=>k===13?'∞':String(k);
+const setLab=(el,t)=>{const n=[...el.childNodes].find(x=>x.nodeType===3);if(n)n.nodeValue=t;else el.prepend(document.createTextNode(t));};
 const ord=k=>k+(k%100>=11&&k%100<=13?'th':['th','st','nd','rd'][k%10]||'th');
 const COL=DIMS.map(d=>d?new THREE.Color(d.c).getHex():0);
 const RAD=[3,5.5,7,10,16,36,47,62,76,90,104,118,134,430];
@@ -657,14 +700,14 @@ function zoomUpdate(dt){if(!zoom)return;zoom.t+=dt;const e=easeIO(Math.min(1,zoo
   if(zoom.t>1.1)$('fade').style.opacity=1;
   if(zoom.t>1.7&&zoom.uni){const o=zoom.uni;zoom=null;enteredUni(o);return;}
   if(zoom.t>1.7){const i=zoom.i;zoom=null;insideMV=i;mvDepth++;applyTint(((i+1)*0.11+mvDepth*0.07)%1);setLevel(13,true);controls.target.set(0,0,0);
-    mvVisits++;$('mvHead').textContent='Infinity Multiverse, level '+mvDepth+'. Universes visited: '+mvVisits+'.';$('mvText').textContent=' '+MV_TEXT[i%MV_TEXT.length]+' It has all its own dimensions, from the point to its own Infinity Multiverse. Press minus to walk in, or tap one of its bubbles to go deeper.';$('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce&&!ctrl;$('spin').textContent=controls.autoRotate?'Pause spin':'Resume spin';}}
+    mvVisits++;$('mvHead').textContent='Infinity Multiverse, level '+mvDepth+'. Universes visited: '+mvVisits+'.';$('mvText').textContent=' '+MV_TEXT[i%MV_TEXT.length]+' It has all its own dimensions, from the point to its own Infinity Multiverse. Press minus to walk in, or tap one of its bubbles to go deeper.';$('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce&&!ctrl;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}}
 // fly into one of the 8th dimension's universes and see its own branching histories
 function enterUni(o){if(zoom)return;popEl.hidden=true;controls.autoRotate=false;camAnim=false;
   const t=o.u.getWorldPosition(new THREE.Vector3()),from=camera.position.clone();zoom={uni:o,t:0,from,to:t.clone().add(from.clone().sub(t).normalize().multiplyScalar(14)),target:t,ft:controls.target.clone()};}
 function enteredUni(o){insideMV=99;mvVisits++;const hsl={};o.col.getHSL(hsl);applyTint((hsl.h+0.5)%1);setLevel(6,true);controls.target.set(0,0,0);
   $('mvHead').textContent='Inside another universe. Universes visited: '+mvVisits+'.';
   $('mvText').textContent=' '+o.rules+' These are its own branching histories, every way its story could go. Press plus to step back out through the dimensions, or Back to ours to return home.';
-  $('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce;$('spin').textContent=controls.autoRotate?'Pause spin':'Resume spin';}
+  $('mvBanner').hidden=false;$('fade').style.opacity=0;controls.autoRotate=!reduce;setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}
 addXTag('tap a universe to go inside its histories','#c6ff4a',()=>liveUnis[2].u.position.clone().add(new THREE.Vector3(0,liveUnis[2].r+3,0)),()=>level===8);
 addXTag('our whole stack: one bubble','#9ef0ff',()=>new THREE.Vector3(0,142,0),()=>level>=13&&insideMV<0);
 addXTag('this stack: one bubble','#9ef0ff',()=>new THREE.Vector3(0,142,0),()=>level>=13&&insideMV>=0);
@@ -755,7 +798,7 @@ addEventListener('pointerup',()=>{if(dragging){dragging=false;controls.enabled=t
 let dragDir=0;
 function setCtrl(on){ctrl=on;$('pad').hidden=!on;$('figBtn').hidden=on;findT=0;held.x=held.z=held.y=held.t=0;cLv=-1;
   if(on){ctrl._spin=controls.autoRotate;controls.autoRotate=false;padRefresh();}else{controls.autoRotate=!!ctrl._spin&&!reduce;}
-  $('spin').textContent=controls.autoRotate?'Pause spin':'Resume spin';}
+  setLab($('spin'),controls.autoRotate?'Pause spin':'Resume spin');}
 function figUpdate(dt){if(level<5||level>7){fig.visible=false;copies.forEach(c=>c.visible=false);starTrail.visible=false;ghost.visible=false;return;}
   const lv=level,sc=lv<=4?Math.max(0.3,RAD[lv]*0.05):RAD[lv]*0.03;copies.forEach(c=>c.visible=false);fig.visible=true;fig.scale.setScalar(sc);
   fig.quaternion.copy(camera.quaternion);figClocks.forEach(c=>c.visible=lv>=12);starTrail.visible=lv===9;ghost.visible=lv===6||lv===7;
@@ -853,12 +896,14 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(pick<0){popEl.hidden=true;return;}
   showPop(pick,e.clientX,e.clientY);
 });
+const LEARN_T=new Set(['About this model','Timeline','About the theories','Behind the model','Colour key','Further reading','What’s new','Cards opened','Glossary','The whole journey']);
 function showCard(cd,x,y){
+  if(typeof seen!=='undefined'&&!LEARN_T.has(cd.t)){seen.add(cd.t);$('cardsN').textContent=seen.size+' found';}
   popEl.style.setProperty('--c',cd.c);
   document.getElementById('popT').textContent=cd.t;document.getElementById('popK').textContent=cd.k;document.getElementById('popD').textContent=cd.d;
   const meta=(id,lab,txt)=>{const el=document.getElementById(id);el.textContent='';if(!txt)return;const b=document.createElement('b');b.textContent=lab+' ';el.appendChild(b);el.appendChild(document.createTextNode(txt));};
   meta('popP','Real-world proof:',cd.proof);meta('popU','What we don’t know:',cd.unknown);meta('popS','Sources:',cd.src);
-  const pl=document.getElementById('popL');pl.innerHTML='';(cd.x||[]).filter(f=>typeof f==='string'||level>=f.min).map(f=>typeof f==='string'?f:f.t).forEach(t=>{const li=document.createElement('li');li.textContent=t;pl.appendChild(li);});
+  const pl=document.getElementById('popL');pl.innerHTML='';(cd.x||[]).filter(f=>typeof f==='string'||f.min===undefined||level>=f.min).forEach(f=>{const li=document.createElement('li');li.textContent=typeof f==='string'?f:f.t;if(f.c)li.style.color=f.c;pl.appendChild(li);});
   popEl.hidden=false;popEl.scrollTop=0;
   popEl.style.left=Math.max(10,Math.min(x+12,innerWidth-popEl.offsetWidth-10))+'px';popEl.style.top=Math.max(10,Math.min(y+12,innerHeight-popEl.offsetHeight-10))+'px';
 }
@@ -875,6 +920,8 @@ const narrow=()=>stage.clientWidth<600;
 function setLevel(k,instant){
   const prev=level;level=Math.max(0,Math.min(NL,k));$('lvN').textContent=lvNum(level);$('mN').textContent=lvNum(level);
   for(let i=0;i<=NL;i++)G[i].visible=i<=level;
+  {const sm=$('sum');sm.style.setProperty('--c',DIMS[level].c);sm.innerHTML='';const bb=document.createElement('b');bb.textContent=dimLabel(level)+'. ';sm.appendChild(bb);sm.appendChild(document.createTextNode(SUM[level]+' Tap anything to read about it.'));}
+  $('massBox').hidden=level<3;
   disc.visible=level<3;ball.material.opacity=level>=4?0.3:1;ball.material.depthWrite=level<4;ballInner.visible=level>=4;
   bones.visible=level>=4;fishMat.opacity=level>=4?0.28:1;fishMat.depthWrite=level<4;$('pointB').hidden=level<10;if(level<5)hlPath.visible=false;
   if(!instant&&prev<6&&level>=6)flash6=1.6;
@@ -887,17 +934,17 @@ function setLevel(k,instant){
   scene.fog.near=camGoal*1.1;scene.fog.far=camGoal*2.6+200;
   if(instant){camera.position.copy(new THREE.Vector3(0.5,0.38,0.78).normalize().multiplyScalar(camGoal));camAnim=false;}else camAnim=true;
 }
-const stopBuild=()=>{clearInterval(buildTimer);buildTimer=null;$('build').textContent='Build it up from a point';$('build').classList.remove('on');};
+const stopBuild=()=>{clearInterval(buildTimer);buildTimer=null;setLab($('build'),'Build it up from a point');$('build').classList.remove('on');};
 $('minus').onclick=()=>{stopBuild();setLevel(level-1)};
 $('plus').onclick=()=>{stopBuild();setLevel(level+1)};
 $('mminus').onclick=$('minus').onclick;$('mplus').onclick=$('plus').onclick;
 const collapse=on=>{document.body.classList.toggle('collapsed',on);resize();};
 $('hide').onclick=()=>collapse(true);$('show').onclick=()=>collapse(false);
 list.onclick=e=>{const li=e.target.closest('li');if(li){stopBuild();setLevel(+li.dataset.k);}};
-$('build').onclick=e=>{if(buildTimer){stopBuild();return;}setLevel(0);e.target.textContent='Stop building';e.target.classList.add('on');
+$('build').onclick=e=>{if(buildTimer){stopBuild();return;}setLevel(0);setLab(e.currentTarget,'Stop building');e.currentTarget.classList.add('on');
   buildTimer=setInterval(()=>{if(level>=NL){stopBuild();return;}setLevel(level+1);},2600);};
-$('rot4').onclick=e=>{rot4=!rot4;e.target.textContent=rot4?'Stop 4D turn':'Rotate in 4D';e.target.classList.toggle('on',rot4);};
-$('unfoldB').onclick=e=>{unfTarget=unfTarget?0:1;if(unfTarget&&level<4)setLevel(4);e.target.textContent=unfTarget?'Fold tesseract':'Unfold tesseract';e.target.classList.toggle('on',!!unfTarget);};
+$('rot4').onclick=e=>{rot4=!rot4;setLab(e.currentTarget,rot4?'Stop 4D turn':'Rotate in 4D');e.currentTarget.classList.toggle('on',rot4);};
+$('unfoldB').onclick=e=>{unfTarget=unfTarget?0:1;if(unfTarget&&level<4)setLevel(4);setLab(e.currentTarget,unfTarget?'Fold tesseract':'Unfold tesseract');e.currentTarget.classList.toggle('on',!!unfTarget);};
 
 // Flatland demo: the ball drops straight through the plane
 let flatT=-1;const flatEl=$('flat'),flatC=$('flatC'),flatTxt=$('flatTxt');
@@ -940,7 +987,7 @@ $('tourB').onclick=()=>tourGo(0);
 $('tNext').onclick=()=>tourGo(tourI+1);
 $('tPrev').onclick=()=>tourGo(tourI-1);
 $('tEnd').onclick=endTour;
-$('tPause').onclick=e=>{tourPaused=!tourPaused;e.target.textContent=tourPaused?'Resume':'Pause';
+$('tPause').onclick=e=>{tourPaused=!tourPaused;setLab(e.currentTarget,tourPaused?'Resume':'Pause');
   try{if(window.speechSynthesis){tourPaused?speechSynthesis.pause():speechSynthesis.resume();}}catch(err){}};
 
 
@@ -967,15 +1014,41 @@ const showCentered=c=>{showCard(c,0,0);popEl.style.left=Math.max(10,(innerWidth-
 
 function goHome(){stopBuild();if(tourI>=0)endTour();if(insideMV!==-1){applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;}zoom=null;popEl.hidden=true;setLevel(0,true);controls.target.set(0,0,0);}
 $('homeB').onclick=goHome;
+// ---------- More drawer and Learn tab ----------
+const drawer=$('drawer');
+const openDrawer=on=>{drawer.hidden=!on;$('moreB').textContent=on?'Close ◂':'More ▸';};
+$('moreB').onclick=()=>openDrawer(drawer.hidden);$('drawerX').onclick=()=>openDrawer(false);
+drawer.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{drawer.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));['Learn','Explore','View'].forEach(n=>$('tab'+n).hidden=n!==t.dataset.tab);});
+const NOTES=["Showing each dimension as a shell around the last is a visual trick for exploring projections and cross-sections. Real dimensions are not containers inside one another; each is just another independent direction.", "0 to 4 are spatial geometry, and general relativity’s 4D spacetime drives the gravity and clock controls.", "5 to 10 use the popular timelines analogy. Mathematically, an extra dimension is just another independent axis.", "Superstring theory needs 10 dimensions and M-theory 11. A 12th and the Infinity Multiverse are speculative or creative layers.", "Nothing past the 4th dimension has been proven."],TIME=["About 300 BC: Euclid’s Elements defines the point, line and plane.", "1637: René Descartes introduces coordinates, one number per direction.", "1854: Bernhard Riemann describes geometry in any number of dimensions.", "1884: Edwin Abbott publishes Flatland.", "1888: Charles Hinton coins the word tesseract.", "1905: Einstein’s special relativity.", "1908: Hermann Minkowski joins space and time into spacetime.", "1915: Einstein’s general relativity: mass curves spacetime.", "1919: An eclipse confirms that gravity bends light.", "1921 and 1926: Kaluza and Klein add a tiny fifth dimension.", "1949: Kurt Gödel finds a time loop in Einstein’s equations.", "1957: Hugh Everett proposes many-worlds.", "1959: Pound and Rebka measure gravity slowing time.", "1965: Penzias and Wilson find the Big Bang’s afterglow.", "1984: Green and Schwarz spark superstring theory, with 10 dimensions.", "1995: Edward Witten proposes M-theory, with 11.", "1996: Cumrun Vafa introduces F-theory, with 12.", "2006: Rob Bryanton’s Imagining the Tenth Dimension popularises the timelines analogy.", "2015: LIGO detects gravitational waves.", "2019: The first photo of a black hole.", "Today: Sypher27’s Infinity Multiverse."],THEO=["Euclidean geometry: points, lines, planes and space; the 0th to 3rd dimensions.", "Special relativity (1905): space and time are linked, and moving clocks run slow.", "General relativity (1915): mass curves 4D spacetime, which we feel as gravity.", "Kaluza–Klein theory (1920s): a tiny extra fifth dimension to unite gravity and electromagnetism.", "Many-worlds (1957): every quantum outcome happens in its own branch.", "Eternal inflation (1980s): new bubble universes keep forming.", "Superstring theory (1984): particles are tiny strings; needs 10 dimensions.", "M-theory (1995): joins the five string theories; 11 dimensions, with branes.", "Ekpyrotic universe (2001): colliding branes as the Big Bang.", "F-theory (1996): a 12-dimensional maths tool.", "Two-time physics (late 1990s): a fringe idea with a second time dimension.", "Bryanton’s timelines analogy (2006): the picture used for the 5th to 10th here.", "The Infinity Multiverse: Sypher27’s own creative layer."],BEHIND=["Your screen is flat, so everything here is a 3D scene projected onto 2D, the same way a photo flattens a room.", "The tesseract is projected twice: from 4D down to 3D (the closer cube looks bigger, like perspective), then from 3D onto your screen.", "Rotate in 4D turns the tesseract through the fourth direction; the cubes seem to turn inside out because you see its shadow changing.", "The Flatland demo shows a cross-section: the slice a 3D ball makes as it passes through a 2D world.", "The nested shells, branches and bubbles are illustrations, not to scale, and dimensions are not literally inside one another.", "Gravity and time use simplified maths: heavier means a slower clock and a deeper dent, to show the idea, not exact values.", "Built as a single web page with three.js."],READ=["Flatland, by Edwin Abbott (1884): life in two dimensions.", "The Fourth Dimension, by Rudy Rucker (1984): picturing higher dimensions.", "A Brief History of Time, by Stephen Hawking (1988): spacetime and black holes.", "Hyperspace, by Michio Kaku (1994): extra dimensions in physics.", "The Elegant Universe, by Brian Greene (1999): string theory.", "The Fabric of the Cosmos, by Brian Greene (2004): space, time and the multiverse.", "Warped Passages, by Lisa Randall (2005): branes and hidden dimensions.", "Imagining the Tenth Dimension, by Rob Bryanton (2006): the timelines analogy."],NEW=["Version 2.0, 8 December 2026.", "A simpler panel: Tour, Home and More, with everything else under More.", "Learn tab: timeline, theories, behind the model, colour key, further reading, quiz and more.", "Sources, real-world proof and open questions on every card.", "Clearer labels: geometry versus spacetime, the timelines analogy, and speculative layers.", "Glossary.", "The Infinity Multiverse with dozens of bubbles to fly into."],QUIZ=[["How many numbers do you need to say where something is in 3D space?", ["One", "Three", "Ten"], 1, "Three: length, width and height."], ["What does general relativity say mass does?", ["Curves spacetime", "Creates a fifth dimension", "Stops time completely"], 0, "Mass curves 4D spacetime, and we feel that as gravity."], ["What happens to a clock near a heavy object?", ["It runs faster", "It runs slower", "Nothing"], 1, "Gravitational time dilation: clocks run slower in stronger gravity."], ["How many dimensions does superstring theory use?", ["4", "10", "26"], 1, "Ten: nine of space and one of time."], ["Which theory uses 11 dimensions?", ["F-theory", "M-theory", "General relativity"], 1, "M-theory, proposed by Edward Witten in 1995."], ["What is a tesseract?", ["A 4D cube", "A black hole", "A string"], 0, "A four-dimensional cube; we see its 3D shadow."], ["In this model, the 5th to 10th dimensions are…", ["Proven physics", "A popular analogy", "Measured by LIGO"], 1, "They use Bryanton’s timelines analogy, not established physics."], ["What does a flat 2D object see when a ball passes through its world?", ["A ball", "A circle that grows and shrinks", "Nothing ever"], 1, "It only sees the cross-section: a circle."]];
+const learn=(id,card)=>{$(id).onclick=()=>showCentered(typeof card==='function'?card():card);};
+learn('aboutB',{t:'About this model',c:'#eef1ff',k:'What’s real and what’s a picture',d:'An interactive way to explore dimensions, from a single point outward.',x:NOTES});
+learn('timeB',{t:'Timeline',c:'#ffe28a',k:'How the ideas arrived',d:'From Euclid to today.',x:TIME});
+learn('theoB',{t:'About the theories',c:'#b98cff',k:'One line each',d:'Every theory or idea used in this model.',x:THEO});
+learn('behindB',{t:'Behind the model',c:'#39d3ff',k:'How it is drawn',d:'How higher dimensions end up on a flat screen.',x:BEHIND});
+learn('colorB',()=>({t:'Colour key',c:'#eef1ff',k:'What each colour means',d:'Each dimension has its own colour, used for its shell, label and card.',x:DIMS.map((d,k)=>({t:dimLabel(k),c:d.c}))}));
+learn('readB',{t:'Further reading',c:'#5ef0a0',k:'Books to go deeper',d:'Good places to start, from easy to more detailed.',x:READ});
+learn('newB',{t:'What’s new',c:'#9ef0ff',k:'Version 2.0',d:'Recent changes to Dimensions Inside Dimensions.',x:NEW});
+const seen=new Set();
+learn('cardsB',()=>({t:'Cards opened',c:'#ffc247',k:seen.size+' found so far',d:seen.size?'Cards you have opened in this visit. Tap more things in the scene to find others.':'You have not opened any cards yet. Tap anything in the scene to start.',x:[...seen]}));
+// quiz
+let qi=0,qScore=0;const quizEl=document.createElement('div');quizEl.className='quiz';quizEl.hidden=true;document.body.appendChild(quizEl);
+function quizShow(){quizEl.innerHTML='';const h=document.createElement('h3');const qp=document.createElement('p');qp.className='q';const op=document.createElement('div');op.className='opts';const fb=document.createElement('p');fb.className='fb';const qb=document.createElement('div');qb.className='qb';
+  if(qi>=QUIZ.length){h.textContent='Quiz finished';qp.textContent='You got '+qScore+' out of '+QUIZ.length+'.';const again=document.createElement('button');again.textContent='Try again';again.onclick=()=>{qi=0;qScore=0;quizShow();};const close=document.createElement('button');close.textContent='Close';close.onclick=()=>{quizEl.hidden=true;};qb.append(again,close);quizEl.append(h,qp,qb);return;}
+  const [q,opts,ans,why]=QUIZ[qi];h.textContent='Question '+(qi+1)+' of '+QUIZ.length;qp.textContent=q;let done=false;
+  opts.forEach((o,i)=>{const bt=document.createElement('button');bt.textContent=o;bt.onclick=()=>{if(done)return;done=true;if(i===ans)qScore++;bt.classList.add(i===ans?'right':'wrong');op.children[ans].classList.add('right');fb.textContent=(i===ans?'Right. ':'Not quite. ')+why;nx.hidden=false;};op.appendChild(bt);});
+  const nx=document.createElement('button');nx.textContent=qi===QUIZ.length-1?'See score':'Next';nx.hidden=true;nx.onclick=()=>{qi++;quizShow();};const cl=document.createElement('button');cl.textContent='Close';cl.onclick=()=>{quizEl.hidden=true;};qb.append(nx,cl);
+  quizEl.append(h,qp,op,fb,qb);}
+$('quizB').onclick=()=>{qi=0;qScore=0;quizShow();quizEl.hidden=false;openDrawer(false);};
+
 const CARD_GLOSS={t:'Glossary',c:'#eef1ff',k:'Key words',d:'Short definitions of the terms used in this model.',x:["Dimension: One independent direction, or one more number needed to say where something is.", "Spacetime: General relativity’s combination of three dimensions of space and one of time into a single four-dimensional whole.", "Time dilation: Time running slower in strong gravity or at high speed, compared with somewhere else.", "Tesseract: A four-dimensional cube. What you see is its 3D shadow.", "Projection: A shadow of a shape in fewer dimensions, the way a lamp throws a 3D object’s shadow onto a wall.", "Cross-section: The slice you get where a shape passes through a lower-dimensional world, like the circle the ball makes in the plane.", "Event horizon: A black hole’s edge of no return.", "Singularity: The centre of a black hole, where the maths of general relativity breaks down.", "Many-worlds: Hugh Everett’s interpretation of quantum mechanics, in which every possible outcome happens in its own branch.", "Multiverse: The idea that our universe is one of many.", "String theory: The idea that particles are tiny vibrating strings. Superstring theory needs 10 dimensions.", "M-theory: Edward Witten’s 1995 theory joining the five string theories, using 11 dimensions.", "Brane: Short for membrane: a sheet or higher-dimensional surface in M-theory that strings can end on.", "Calabi–Yau shape: A twisted shape the six extra dimensions of string theory may be curled into.", "F-theory: A 12-dimensional framework from Cumrun Vafa, mostly used as a maths tool."]};
 $('glossB').onclick=()=>showCentered(CARD_GLOSS);$('home2').onclick=goHome;
 $('mvBack').onclick=()=>{$('fade').style.opacity=1;setTimeout(()=>{applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;setLevel(13,true);$('fade').style.opacity=0;},450);};
 $('pointB').onclick=()=>{if(shrinkT<0)shrinkT=0;};
-$('loopB').onclick=e=>{loopG.visible=!loopG.visible;e.target.classList.toggle('on',loopG.visible);};
-$('unroll').onclick=e=>{target=target?0:1;e.target.textContent=target?'Fold picture back':'Unroll picture';e.target.classList.toggle('on',!!target);};
-$('spin').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.target.textContent=controls.autoRotate?'Pause spin':'Resume spin';};
+$('loopB').onclick=e=>{loopG.visible=!loopG.visible;e.currentTarget.classList.toggle('on',loopG.visible);};
+$('unroll').onclick=e=>{target=target?0:1;setLab(e.currentTarget,target?'Fold picture back':'Unroll picture');e.currentTarget.classList.toggle('on',!!target);};
+$('spin').onclick=e=>{controls.autoRotate=!controls.autoRotate;setLab(e.currentTarget,controls.autoRotate?'Pause spin':'Resume spin');};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduce){controls.autoRotate=false;$('spin').textContent='Resume spin';}
+if(reduce){controls.autoRotate=false;setLab($('spin'),'Resume spin');}
 
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   if(w>=900&&!document.body.classList.contains('collapsed'))camera.setViewOffset(w,h,-190,0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();}
