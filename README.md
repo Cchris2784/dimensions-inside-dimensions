@@ -1,6 +1,6 @@
-# Dimensions Inside Dimensions
+# The Dimension Doodle
 
-An interactive 3D model of nested dimensions, by Sypher27.
+A just-for-fun interactive 3D doodle about dimensions, by Sypher27. It is a personal project, not a scientific claim.
 
 It starts at a single point and builds outward, one dimension at a time: a line, a plane, space, the tesseract, branching timelines, other universes, string theory's 10, 11 and 12 dimensions, and finally the **Infinity Multiverse**, Sypher27's own theory, where every bubble holds a complete set of dimensions of its own.
 

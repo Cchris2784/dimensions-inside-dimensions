@@ -2,7 +2,7 @@
 <html lang="en">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta charset="utf-8">
-<title>Dimensions Inside Dimensions</title>
+<title>The Dimension Doodle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -234,7 +234,7 @@ h1{font-size:20px}.hint{display:none}
 <label class="mmass" id="mmassBox" for="mmass" hidden><span>Gold ball mass</span><b id="mmassV">time ×1.00</b><input type="range" id="mmass" min="1" max="10" step="1" value="1"></label>
 
 <div class="panel">
-  <div class="top"><div><h1>Dimensions inside dimensions</h1><p class="by">by Sypher27</p></div><button id="hide">Hide</button></div>
+  <div class="top"><div><h1>The Dimension Doodle</h1><p class="by">by Sypher27</p></div><button id="hide">Hide</button></div>
   <div class="lvl">
     <button id="minus" aria-label="Remove a dimension">−</button>
     <div class="lv"><b id="lvN">12</b>dimensions</div>
@@ -294,7 +294,7 @@ h1{font-size:20px}.hint{display:none}
   </div>
 </div>
 
-<div class="loader" id="loader"><div><p class="lt">Dimensions inside dimensions</p><p class="lb">by Sypher27</p><div class="ld"><i></i><i></i><i></i></div><p class="lm" id="loaderMsg">Building every dimension…</p></div></div>
+<div class="loader" id="loader"><div><p class="lt">The Dimension Doodle</p><p class="lb">by Sypher27</p><div class="ld"><i></i><i></i><i></i></div><p class="lm" id="loaderMsg">Building every dimension…</p></div></div>
 <script>setTimeout(()=>{const m=document.getElementById('loaderMsg');if(m&&document.getElementById('loader'))m.textContent='Still loading. If this takes much longer, check your connection and reload.';},12000);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -1084,7 +1084,7 @@ const KEYS={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['z',1],ArrowDown:['z'
 addEventListener('keydown',e=>{if(!ctrl||e.target.tagName==='INPUT')return;const m=KEYS[e.key];if(m){held[m[0]]=m[1];e.preventDefault();}});
 addEventListener('keyup',e=>{const m=KEYS[e.key];if(m)held[m[0]]=0;});
 const CARD_HOW={t:'How to use',c:'#eef1ff',k:'Getting started',d:'Each dimension wraps around the one before it, from a single point out to the Infinity Multiverse.',x:['Press + and − (or Build it up from a point) to add or remove a dimension.','Drag to spin the view; scroll or pinch to zoom.','Tap anything (a shell, the line, the ball, the black hole, a universe) to read its card. Tap the card to close it.','Hide tucks the panel away; Show panel brings it back.','At the 8th, tap a universe to fly into its own histories. At the Infinity Multiverse, tap a bubble to fly into a whole new set of dimensions.','Take the tour walks you through every dimension. Home takes you back to the single point.']};
-const CARD_CRED={t:'Credits',c:'#9ef0ff',k:'Dimensions Inside Dimensions',d:'Created by Sypher27, built with Claude.',x:['The Infinity Multiverse is Sypher27’s own theory.','Dimensions 0 to 4 are real geometry. 5 to 10 follow a popular way of imagining extra dimensions as timelines. 11 and 12 come from string theory, M-theory and F-theory.','Facts about black holes, the Big Bang, gravity and time come from established physics. Nothing past the 4th dimension has been proven.']};
+const CARD_CRED={t:'Credits',c:'#9ef0ff',k:'The Dimension Doodle',d:'Created by Sypher27, built with Claude.',x:['The Infinity Multiverse is Sypher27’s own theory.','Dimensions 0 to 4 are real geometry. 5 to 10 follow a popular way of imagining extra dimensions as timelines. 11 and 12 come from string theory, M-theory and F-theory.','Facts about black holes, the Big Bang, gravity and time come from established physics. Nothing past the 4th dimension has been proven.']};
 const showCentered=c=>{showCard(c,0,0);popEl.style.left=Math.max(10,(innerWidth-popEl.offsetWidth)/2)+'px';popEl.style.top=Math.max(10,(innerHeight-popEl.offsetHeight)/2)+'px';};
 
 function goHome(){stopBuild();if(tourI>=0)endTour();if(insideMV!==-1){applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;}zoom=null;popEl.hidden=true;setLevel(0,true);controls.target.set(0,0,0);}
@@ -1102,7 +1102,7 @@ learn('theoB',{t:'About the theories',c:'#b98cff',k:'One line each',d:'Every the
 learn('behindB',{t:'Behind the model',c:'#39d3ff',k:'How it is drawn',d:'How higher dimensions end up on a flat screen.',x:BEHIND});
 learn('colorB',()=>({t:'Colour key',c:'#eef1ff',k:'What each colour means',d:'Each dimension has its own colour, used for its shell, label and card.',x:DIMS.map((d,k)=>({t:dimLabel(k),c:d.c}))}));
 learn('readB',{t:'Further reading',c:'#5ef0a0',k:'Books to go deeper',d:'Good places to start, from easy to more detailed.',x:READ});
-learn('newB',{t:'What’s new',c:'#9ef0ff',k:'Version 2.0',d:'Recent changes to Dimensions Inside Dimensions.',x:NEW});
+learn('newB',{t:'What’s new',c:'#9ef0ff',k:'Version 2.0',d:'Recent changes to The Dimension Doodle.',x:NEW});
 const seen=new Set();
 learn('cardsB',()=>({t:'Cards opened',c:'#ffc247',k:seen.size+' found so far',d:seen.size?'Cards you have opened in this visit. Tap more things in the scene to find others.':'You have not opened any cards yet. Tap anything in the scene to start.',x:[...seen]}));
 // quiz
@@ -1178,9 +1178,9 @@ $('randB').onclick=()=>{stopBuild();let k;do{k=Math.floor(Math.random()*(NL+1));
 const linkFor=()=>PAGES+'#d='+level;
 const copy=(txt,msg)=>{const done=()=>toast(msg);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>toast(txt));else toast(txt);};
 $('linkB').onclick=()=>copy(linkFor(),'Link copied: '+dimLabel(level)+'.');
-$('shareB').onclick=()=>{const d={title:'Dimensions inside dimensions',text:'Explore the '+dimLabel(level)+', by Sypher27.',url:linkFor()};if(navigator.share)navigator.share(d).catch(()=>{});else copy(d.url,'Link copied. Paste it anywhere to share.');};
+$('shareB').onclick=()=>{const d={title:'The Dimension Doodle',text:'Explore the '+dimLabel(level)+', by Sypher27.',url:linkFor()};if(navigator.share)navigator.share(d).catch(()=>{});else copy(d.url,'Link copied. Paste it anywhere to share.');};
 $('shotB').onclick=()=>{try{renderer.render(scene,camera);const sc=renderer.domElement,c=document.createElement('canvas');c.width=sc.width;c.height=sc.height;const g=c.getContext('2d');g.drawImage(sc,0,0);
-  const f=Math.max(14,Math.round(c.height/40));g.font='600 '+f+'px system-ui,sans-serif';g.fillStyle=document.body.classList.contains('light')?'rgba(20,26,54,.9)':'rgba(255,255,255,.9)';g.fillText('Dimensions inside dimensions · by Sypher27 · '+dimLabel(level),f,c.height-f);
+  const f=Math.max(14,Math.round(c.height/40));g.font='600 '+f+'px system-ui,sans-serif';g.fillStyle=document.body.classList.contains('light')?'rgba(20,26,54,.9)':'rgba(255,255,255,.9)';g.fillText('The Dimension Doodle · by Sypher27 · '+dimLabel(level),f,c.height-f);
   c.toBlob(bl=>{const fn='dimensions-'+level+'.png';if(dlNS){dlNS.save({filename:fn,data:bl}).then(()=>toast('Picture saved.'),err=>{if(err&&err.code!=='declined'&&err.code!=='dismissed')toast('The picture could not be saved here.');});return;}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='dimensions-'+level+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Picture saved.');});}catch(err){toast('This browser would not save the picture.');}};
 let dlNS=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{});
 // view
