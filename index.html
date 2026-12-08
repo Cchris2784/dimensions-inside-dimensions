@@ -101,6 +101,9 @@ body:not(.collapsed) .mmass{display:none}
 .pop ul{margin:8px 0 0;padding-left:18px;color:var(--ink);font-size:13.5px}
 .pop li{margin-top:4px}
 .pop ul:empty{display:none}
+.pop .meta{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--dim)}
+.pop .meta b{display:inline;font-size:12.5px;color:var(--ink);margin:0}
+.pop .meta:empty{display:none}
 .pop button{position:absolute;right:6px;top:6px;min-height:32px;min-width:32px;padding:0;flex:none;font-size:16px;border:0;background:none}
 body.collapsed .panel{display:none}
 .tag{position:fixed;left:0;top:0;cursor:pointer;font-size:13px;font-weight:500;padding:3px 8px;border-radius:6px;background:rgba(7,10,22,.75);white-space:nowrap;transform:translate(-50%,-50%)}
@@ -139,7 +142,7 @@ h1{font-size:20px}.hint{display:none}
 <div class="mvBanner" id="mvBanner" hidden><p><b id="mvHead">Inside another set of dimensions.</b> <span id="mvText"></span></p><button id="mvBack">Back to ours</button></div>
 <div class="fade" id="fade"></div>
 <div class="here" id="here"><span>You are here</span><i></i></div>
-<div class="pop" id="pop" hidden><button id="popX" aria-label="Close">×</button><b id="popT"></b><span class="k" id="popK"></span><p id="popD"></p><ul id="popL"></ul></div>
+<div class="pop" id="pop" hidden><button id="popX" aria-label="Close">×</button><b id="popT"></b><span class="k" id="popK"></span><p id="popD"></p><p class="meta" id="popP"></p><p class="meta" id="popU"></p><p class="meta" id="popS"></p><ul id="popL"></ul></div>
 
 <div class="mini">
   <button id="mminus" aria-label="Remove a dimension">−</button>
@@ -161,6 +164,7 @@ h1{font-size:20px}.hint{display:none}
   <button id="build">Build it up from a point</button>
   <div class="btns">
     <button id="homeB">Home</button>
+    <button id="glossB">Glossary</button>
   </div>
   <div class="btns">
     <button id="tourB">Take the tour</button>
@@ -211,6 +215,20 @@ DIMS[10].x=["Still the timelines analogy. Mathematically this is just more indep
 DIMS[11].x=["Our universe is drawn as one floating brane. Tap the brane for its card.", "Open strings, the green arcs with both ends stuck to the brane, make up matter and light. They can never leave it.", "Closed strings are loops with no ends, like the white ring floating away, so they can leave the brane. Gravity is carried by closed strings, so some may leak away, which could explain why gravity is so weak.", "Two branes colliding could have caused the Big Bang. That is the ekpyrotic idea: watch the pair of branes on the far side.", "Unproven physics."];
 DIMS[12].x=["Tap a ring of arrows for the two-time card.", "F-theory, from Cumrun Vafa in 1996, uses twelve dimensions, but most physicists treat its two extra ones as a maths tool, not real places.", "Itzhak Bars’ two-time physics makes the 12th a second direction of time.",  "Treat this layer as speculative. The established count stops at 10 for superstring theory and 11 for M-theory.", {"t": "Beyond it sits your own theory, the Infinity Multiverse.", "min": 13}];
 DIMS[13].x=["This is your own theory, not an established one. It is a multiverse of multiverses, one level above everything else in the model.","Tap any of the other bubbles to fly inside it: it opens up into its own complete set of twelve dimensions, in its own colours, with its own rules. Press Back to ours to return.", "Our whole stack, from the single point out to the 12th dimension, is the bubble in the middle.", "It works like timelines one level up: the 5th branched our history, the 7th held other universes, and this holds other whole sets of dimensions.", "Each other bubble has its own rings, one for each of its shells."];
+Object.assign(DIMS[0],{"src": "Euclid’s Elements (about 300 BC), which defines a point as “that which has no part”."});
+Object.assign(DIMS[1],{"src": "Euclid’s Elements; the number line and coordinates from René Descartes (1637)."});
+Object.assign(DIMS[2],{"src": "Euclid’s plane geometry; Edwin Abbott’s novel Flatland (1884) for the flat-world idea; the four colour theorem, proved by Kenneth Appel and Wolfgang Haken (1976)."});
+Object.assign(DIMS[3],{"src": "Descartes’ x, y and z coordinates (1637); Einstein’s general relativity (1915) for gravity and time.", "proof": "Gravitational time dilation was measured by Robert Pound and Glen Rebka in 1959 and with atomic clocks flown on airliners by Joseph Hafele and Richard Keating in 1971, and GPS corrects for it every day. Light bending around the Sun was first seen in the 1919 solar eclipse."});
+Object.assign(DIMS[4],{"src": "Charles Hinton coined “tesseract” (1888); Hermann Minkowski joined space and time into spacetime (1908); Einstein’s general relativity (1915); Kurt Gödel’s time-loop solution (1949).", "proof": "Curved spacetime is confirmed: LIGO detected gravitational waves in 2015, and the Event Horizon Telescope photographed a black hole in 2019. No fourth direction of space has ever been detected, and no time loop has been found."});
+Object.assign(DIMS[5],{"src": "The timelines picture comes from Rob Bryanton’s “Imagining the Tenth Dimension” (2006); many-worlds from Hugh Everett (1957); Kaluza–Klein theory from Theodor Kaluza (1921) and Oskar Klein (1926).", "unknown": "Whether other branches exist at all. Many-worlds is one of several interpretations of quantum mechanics, and no experiment yet can tell them apart."});
+Object.assign(DIMS[6],{"src": "Rob Bryanton’s timelines analogy (2006).", "unknown": "Whether moving between branches could ever be possible. Most interpretations of quantum mechanics say branches can never interact."});
+Object.assign(DIMS[7],{"src": "Rob Bryanton’s analogy (2006); eternal inflation from Alan Guth, Andrei Linde and Alexander Vilenkin (1980s); Lee Smolin’s baby universes (1992).", "unknown": "Whether other universes exist, and whether we could ever observe them. Some physicists argue the multiverse can’t be tested at all."});
+Object.assign(DIMS[8],{"src": "Rob Bryanton’s analogy (2006).", "unknown": "No physical theory predicts this layer; it exists only in the analogy."});
+Object.assign(DIMS[9],{"src": "Rob Bryanton’s analogy (2006).", "unknown": "No physical theory predicts this layer; it exists only in the analogy."});
+Object.assign(DIMS[10],{"src": "Rob Bryanton’s analogy (2006); superstring theory’s ten dimensions, Michael Green and John Schwarz (1984); Calabi–Yau shapes, Eugenio Calabi (1954) and Shing-Tung Yau (1977).", "unknown": "Whether string theory describes our world. It has no confirmed prediction yet, and there are roughly 10^500 possible ways to curl up its extra dimensions."});
+Object.assign(DIMS[11],{"src": "Edward Witten’s M-theory (1995); Lisa Randall and Raman Sundrum’s brane worlds (1999); the ekpyrotic universe of Justin Khoury, Burt Ovrut, Paul Steinhardt and Neil Turok (2001).", "unknown": "Nobody has a complete formulation of M-theory, and no extra dimension has been detected. Searches at the Large Hadron Collider found none at the scales tested."});
+Object.assign(DIMS[12],{"src": "Cumrun Vafa’s F-theory (1996); Itzhak Bars’ two-time physics (late 1990s).", "unknown": "Whether a second time dimension could make physical sense. Most physicists doubt it, because two times allow cause-and-effect paradoxes."});
+Object.assign(DIMS[13],{"src": "Sypher27’s own idea.", "unknown": "It is a creative layer, so there is nothing to test yet."});
 const NL=DIMS.length-1;
 const dimLabel=k=>k===13?'∞ '+DIMS[k].t:ord(k)+' dimension: '+DIMS[k].t;
 const lvNum=k=>k===13?'∞':String(k);
@@ -539,7 +557,7 @@ function makeBH(sc){const g=new THREE.Group();g.scale.setScalar(sc);
   const inner=new THREE.Mesh(new THREE.RingGeometry(0.62,1.1,48),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.5,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));inner.rotation.x=-Math.PI/2+0.35;g.add(inner);
   const hit=new THREE.Mesh(new THREE.SphereGeometry(1.9,8,6),hitMat);g.add(hit);g.userData={ring,disc,hit};return g;}
 const BH_FACTS=['The event horizon is the edge of no return: once anything crosses it, nothing can come back out, not even light.','At the centre is the singularity, where spacetime curves so much that the maths breaks down. Nobody knows what really happens there.','Time slows down near it. Close to the horizon, an hour could be years for someone far away.','The orange disc is hot gas swirling in, and the bright ring is light bent all the way around the black hole by its gravity.','Hawking radiation: Stephen Hawking showed black holes should slowly leak energy and eventually evaporate. It has not been observed yet.','Wormholes: the maths allows tunnels through spacetime linking distant places, a bit like the 6th dimension’s hops. None has been found.','Baby universes: Lee Smolin suggested each black hole might give birth to a new universe with slightly different laws. Unproven.','Real black holes have been photographed: the Event Horizon Telescope imaged the one in galaxy M87 in 2019 and the one at the centre of our Milky Way in 2022.'];
-const CARD_BH={t:'Black hole',c:'#ff7a3d',k:'Real physics, with unproven ideas',d:'A place where so much mass is squeezed into so little space that nothing can escape its gravity, not even light.',x:BH_FACTS};
+const CARD_BH={proof:'The Event Horizon Telescope photographed M87* in 2019 and Sagittarius A* in 2022, and LIGO has detected gravitational waves from black holes colliding since 2015.',src:'Karl Schwarzschild (1916); Stephen Hawking (1974) for Hawking radiation; Lee Smolin (1992) for baby universes.',unknown:'What happens at the singularity, and whether Hawking radiation is real.',t:'Black hole',c:'#ff7a3d',k:'Real physics, with unproven ideas',d:'A place where so much mass is squeezed into so little space that nothing can escape its gravity, not even light.',x:BH_FACTS};
 const bh3=makeBH(1);bh3.position.set(-4.3,3.9,4.3);G[3].add(bh3);addTap(bh3.userData.hit,()=>CARD_BH,()=>level>=3);
 addXTag('black hole','#ff9a5c',()=>bh3.position.clone().setY(bh3.position.y+2.1),()=>level>=3&&level<=4);
 const bhUni=unis.find(o=>o.bh);const bh7=makeBH(1.1);bhUni.u.add(bh7);bh7.position.set(1.4,1.2,0);
@@ -555,7 +573,7 @@ const bang=new THREE.Group();bang.position.set(-4.5,4.1,-4.1);G[3].add(bang);
  const gp=[];for(let i=0;i<160;i++){const s=0.35+rnd()*0.65,r=bbR(s)*0.8*Math.sqrt(rnd()),a=rnd()*6.28;gp.push(s*BBL,Math.cos(a)*r,Math.sin(a)*r);}
  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));bang.add(new THREE.Points(gg,new THREE.PointsMaterial({color:0xfff0c0,size:0.07})));
  const seedPt=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));bang.add(seedPt);
- addTap(lathe,()=>({t:'Big Bang',c:'#ffd36b',k:'Real physics',d:'Our universe began about 13.8 billion years ago, extremely hot and dense, and has been expanding ever since. The bell starts at a tiny point and widens as time goes on.',x:['The long direction of the bell is time, so this is really a spacetime picture: each ring across it is the whole universe at one moment.','Right after the start, a burst of extremely fast expansion called inflation is thought to have happened, which is why the bell flares out so quickly at first.','About 380,000 years in, the universe cooled enough for light to travel freely. That light is still all around us as the cosmic microwave background.','The first stars and galaxies, the little dots, formed a few hundred million years later.','The expansion is speeding up today, driven by something we call dark energy, so the bell widens faster at the far end.','The Big Bang was not an explosion in space. Space itself has been stretching everywhere at once.']}),()=>level>=3);}
+ addTap(lathe,()=>({proof:'The cosmic microwave background, found by Arno Penzias and Robert Wilson in 1965, and the expansion of the universe, measured by Edwin Hubble in 1929.',src:'Georges Lemaître (1927); Alan Guth (1980) for inflation; the 1998 discovery of accelerating expansion.',unknown:'What came before the Big Bang, if anything, and what dark energy is.',t:'Big Bang',c:'#ffd36b',k:'Real physics',d:'Our universe began about 13.8 billion years ago, extremely hot and dense, and has been expanding ever since. The bell starts at a tiny point and widens as time goes on.',x:['The long direction of the bell is time, so this is really a spacetime picture: each ring across it is the whole universe at one moment.','Right after the start, a burst of extremely fast expansion called inflation is thought to have happened, which is why the bell flares out so quickly at first.','About 380,000 years in, the universe cooled enough for light to travel freely. That light is still all around us as the cosmic microwave background.','The first stars and galaxies, the little dots, formed a few hundred million years later.','The expansion is speeding up today, driven by something we call dark energy, so the bell widens faster at the far end.','The Big Bang was not an explosion in space. Space itself has been stretching everywhere at once.']}),()=>level>=3);}
 addXTag('Big Bang','#ffd36b',()=>bang.position.clone().add(new THREE.Vector3(0.2,0.7,0)),()=>level>=3&&level<=4);
 
 // --- rubber sheet (3D, stays on through the 4th): a heavy ball dents spacetime ---
@@ -838,11 +856,13 @@ renderer.domElement.addEventListener('pointerup',e=>{
 function showCard(cd,x,y){
   popEl.style.setProperty('--c',cd.c);
   document.getElementById('popT').textContent=cd.t;document.getElementById('popK').textContent=cd.k;document.getElementById('popD').textContent=cd.d;
+  const meta=(id,lab,txt)=>{const el=document.getElementById(id);el.textContent='';if(!txt)return;const b=document.createElement('b');b.textContent=lab+' ';el.appendChild(b);el.appendChild(document.createTextNode(txt));};
+  meta('popP','Real-world proof:',cd.proof);meta('popU','What we don’t know:',cd.unknown);meta('popS','Sources:',cd.src);
   const pl=document.getElementById('popL');pl.innerHTML='';(cd.x||[]).filter(f=>typeof f==='string'||level>=f.min).map(f=>typeof f==='string'?f:f.t).forEach(t=>{const li=document.createElement('li');li.textContent=t;pl.appendChild(li);});
   popEl.hidden=false;popEl.scrollTop=0;
   popEl.style.left=Math.max(10,Math.min(x+12,innerWidth-popEl.offsetWidth-10))+'px';popEl.style.top=Math.max(10,Math.min(y+12,innerHeight-popEl.offsetHeight-10))+'px';
 }
-function showPop(k,x,y){const dm=DIMS[k];showCard({t:dimLabel(k),c:dm.c,k:KIND(k),d:dm.d,x:dm.x},x,y);}
+function showPop(k,x,y){const dm=DIMS[k];showCard({t:dimLabel(k),c:dm.c,k:KIND(k),d:dm.d,x:dm.x,src:dm.src,proof:dm.proof,unknown:dm.unknown},x,y);}
 tagEls.forEach((el,k)=>{if(el)el.addEventListener('click',ev=>{ev.stopPropagation();showPop(k,ev.clientX,ev.clientY);});});
 popEl.addEventListener('click',()=>{popEl.hidden=true;});
 
@@ -946,7 +966,9 @@ const CARD_CRED={t:'Credits',c:'#9ef0ff',k:'Dimensions Inside Dimensions',d:'Cre
 const showCentered=c=>{showCard(c,0,0);popEl.style.left=Math.max(10,(innerWidth-popEl.offsetWidth)/2)+'px';popEl.style.top=Math.max(10,(innerHeight-popEl.offsetHeight)/2)+'px';};
 
 function goHome(){stopBuild();if(tourI>=0)endTour();if(insideMV!==-1){applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;}zoom=null;popEl.hidden=true;setLevel(0,true);controls.target.set(0,0,0);}
-$('homeB').onclick=goHome;$('home2').onclick=goHome;
+$('homeB').onclick=goHome;
+const CARD_GLOSS={t:'Glossary',c:'#eef1ff',k:'Key words',d:'Short definitions of the terms used in this model.',x:["Dimension: One independent direction, or one more number needed to say where something is.", "Spacetime: General relativity’s combination of three dimensions of space and one of time into a single four-dimensional whole.", "Time dilation: Time running slower in strong gravity or at high speed, compared with somewhere else.", "Tesseract: A four-dimensional cube. What you see is its 3D shadow.", "Projection: A shadow of a shape in fewer dimensions, the way a lamp throws a 3D object’s shadow onto a wall.", "Cross-section: The slice you get where a shape passes through a lower-dimensional world, like the circle the ball makes in the plane.", "Event horizon: A black hole’s edge of no return.", "Singularity: The centre of a black hole, where the maths of general relativity breaks down.", "Many-worlds: Hugh Everett’s interpretation of quantum mechanics, in which every possible outcome happens in its own branch.", "Multiverse: The idea that our universe is one of many.", "String theory: The idea that particles are tiny vibrating strings. Superstring theory needs 10 dimensions.", "M-theory: Edward Witten’s 1995 theory joining the five string theories, using 11 dimensions.", "Brane: Short for membrane: a sheet or higher-dimensional surface in M-theory that strings can end on.", "Calabi–Yau shape: A twisted shape the six extra dimensions of string theory may be curled into.", "F-theory: A 12-dimensional framework from Cumrun Vafa, mostly used as a maths tool."]};
+$('glossB').onclick=()=>showCentered(CARD_GLOSS);$('home2').onclick=goHome;
 $('mvBack').onclick=()=>{$('fade').style.opacity=1;setTimeout(()=>{applyTint(0);insideMV=-1;mvDepth=0;$('mvBanner').hidden=true;setLevel(13,true);$('fade').style.opacity=0;},450);};
 $('pointB').onclick=()=>{if(shrinkT<0)shrinkT=0;};
 $('loopB').onclick=e=>{loopG.visible=!loopG.visible;e.target.classList.toggle('on',loopG.visible);};
